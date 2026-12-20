@@ -1,4 +1,5 @@
+gruvbox-plus-icon-theme
+gruvbox-wallpaper
 iio-hyprland-git
-wlogout
 wvkbd
 yay

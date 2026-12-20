@@ -1,0 +1,94 @@
+/* regreet (login screen): match the desktop's Gruvbox palette.
+   The GTK theme (Gruvbox-Dark) uses bg0_h #1d2021 and a teal accent; the
+   desktop uses bg0 #282828 with yellow #d79921 (waybar, rofi, hyprlock).
+   Test without logging out:
+     regreet --demo -l /tmp/regreet.log -s system/etc/greetd/regreet.css */
+
+@define-color bg0    #282828;
+@define-color bg1    #3c3836;
+@define-color bg2    #504945;
+@define-color fg0    #ebdbb2;
+@define-color fg4    #a89984;
+@define-color yellow #d79921;
+@define-color red    #fb4934;
+
+window,
+window > * {
+    background-color: @bg0;
+    color: @fg0;
+}
+
+/* the login card and the clock at the top */
+frame,
+frame > border {
+    background-color: @bg0;
+    border-color: @bg2;
+    border-radius: 10px;
+}
+
+/* inputs: same look as the lock screen's password field.
+   regreet hard-codes 45 px rows (set_height_request on the labels) and the
+   fields stretch to fill them; CSS can't shrink the row, so a vertical
+   margin makes the visible box smaller (45 - 2*5 = 35 px). */
+combobox,
+entry,
+button.toggle {
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+entry,
+dropdown > button,
+combobox button,
+button.combo {
+    background-color: @bg1;
+    color: @fg0;
+    border: 2px solid @bg2;
+    border-radius: 10px;
+    box-shadow: none;
+    min-height: 0;
+    padding: 4px 10px;
+}
+entry:focus-within,
+dropdown > button:focus,
+combobox button:focus {
+    border-color: @yellow;
+    outline: none;
+}
+
+/* plain buttons (e.g. the manual-entry toggles beside the fields) */
+button {
+    background-color: @bg1;
+    background-image: none;
+    color: @fg0;
+    border: 2px solid @bg2;
+    border-radius: 10px;
+    box-shadow: none;
+    min-height: 0;
+    padding: 4px 12px;
+}
+button:hover { background-color: @bg2; }
+
+button.suggested-action {
+    background-color: @yellow;
+    border-color: @yellow;
+    color: @bg0;
+    font-weight: bold;
+}
+button.suggested-action:hover { background-color: #fabd2f; }
+
+/* Reboot / Power Off: quiet until needed */
+button.destructive-action {
+    background-color: @bg1;
+    border-color: @bg2;
+    color: @red;
+}
+button.destructive-action:hover { background-color: @bg2; }
+
+/* keyboard focus ring: the theme's is teal */
+*:focus-visible {
+    outline-color: alpha(@yellow, 0.6);
+}
+button.suggested-action:focus-visible {
+    outline-color: alpha(#fabd2f, 0.6);
+}

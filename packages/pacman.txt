@@ -1,4 +1,3 @@
-alacritty
 base
 base-devel
 blueman
@@ -6,6 +5,7 @@ bluez
 bluez-utils
 brightnessctl
 btrfs-progs
+capitaine-cursors
 chezmoi
 cliphist
 cmake

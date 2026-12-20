@@ -1,0 +1,117 @@
+/* rofi — Gruvbox dark, sized for touch (launcher, clipboard, power menu) */
+
+configuration {
+    modi:                "drun,run";
+    font:                "Fira Sans 13";
+    show-icons:          true;
+    icon-theme:          "Gruvbox-Plus-Dark";
+    display-drun:        "Apps";
+    display-run:         "Run";
+    drun-display-format: "{name}";
+    hover-select:        false;
+    me-select-entry:     "";
+    me-accept-entry:     "MousePrimary";
+}
+
+* {
+    bg0:    #282828;
+    bg1:    #3c3836;
+    bg2:    #504945;
+    fg0:    #ebdbb2;
+    fg4:    #a89984;
+    accent: #d79921;
+    urgent: #fb4934;
+
+    background-color: transparent;
+    text-color:       @fg0;
+    margin:  0;
+    padding: 0;
+    spacing: 0;
+}
+
+window {
+    location:         center;
+    width:            560px;
+    background-color: @bg0;
+    border:           2px;
+    border-color:     @accent;
+    border-radius:    10px;
+}
+
+mainbox {
+    padding: 12px;
+    spacing: 10px;
+}
+
+inputbar {
+    background-color: @bg1;
+    border-radius:    8px;
+    padding:          10px 12px;
+    spacing:          10px;
+    children:         [ prompt, entry ];
+}
+
+prompt {
+    text-color: @accent;
+}
+
+entry {
+    placeholder:       "Search";
+    placeholder-color: @fg4;
+}
+
+listview {
+    lines:     8;
+    columns:   1;
+    fixed-height: false;
+    scrollbar: false;
+    spacing:   4px;
+}
+
+element {
+    padding:       10px 12px;
+    border-radius: 8px;
+    spacing:       12px;
+}
+
+/* set text-color on every state: rofi's built-in theme (merged under this one)
+   otherwise colours unselected rows with its dark normal-foreground */
+element normal.normal,
+element alternate.normal,
+element normal.active,
+element alternate.active {
+    background-color: transparent;
+    text-color:       @fg0;
+}
+
+element selected.active {
+    background-color: @bg2;
+    text-color:       @accent;
+}
+
+element selected.normal {
+    background-color: @bg2;
+    text-color:       @accent;
+}
+
+element normal.urgent,
+element alternate.urgent,
+element selected.urgent {
+    text-color: @urgent;
+}
+
+element-icon {
+    size: 28px;
+}
+
+element-text {
+    vertical-align:   0.5;
+    text-color:       inherit;
+    highlight:        bold #fabd2f;
+}
+
+message {
+    background-color: @bg1;
+    border-radius:    8px;
+    padding:          10px;
+}

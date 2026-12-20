@@ -1,0 +1,35 @@
+# Local package: Gruvbox GTK theme (GTK 3 and 4 only).
+#
+# Same upstream as the AUR's gruvbox-gtk-theme-git, but:
+#   - no gtk-engine-murrine dependency: that is GTK 2 only and pulls in gtk2,
+#     which is no longer in the official repos (no GTK 2 apps here)
+#   - pinned to one upstream commit instead of following git HEAD
+#   - only the default accent, standard size, dark + light (Gruvbox-Dark,
+#     Gruvbox-Light) instead of all 36 variants
+# To update: pick a newer commit from the upstream repo, set _commit and
+# pkgver (date of that commit), then makepkg -si.
+
+pkgname=gruvbox-gtk-theme
+pkgver=20251023
+pkgrel=1
+_commit=578cd220b5ff6e86b078a6111d26bb20ec8c733f
+pkgdesc="GTK 3/4 theme based on the Gruvbox palette (Gruvbox-Dark, Gruvbox-Light)"
+arch=(any)
+url=https://github.com/Fausto-Korpsvart/Gruvbox-GTK-Theme
+license=(GPL-3.0-only)
+makedepends=(git sassc)
+conflicts=(gruvbox-gtk-theme-git)
+source=("git+$url.git#commit=$_commit")
+sha256sums=(SKIP)
+
+build() {
+  cd Gruvbox-GTK-Theme/themes
+  COLOR_VARIANTS=-Light,-Dark ./build.sh
+}
+
+package() {
+  cd Gruvbox-GTK-Theme/themes
+  install -d "$pkgdir/usr/share/themes"
+  # --dest keeps install.sh out of $HOME; no -l (libadwaita link into ~/.config)
+  ./install.sh --dest "$pkgdir/usr/share/themes" --theme default --color dark light --size standard
+}

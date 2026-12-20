@@ -1,38 +1,81 @@
+// waybar — minimal, three islands (workspaces | clock | status), touch-sized (40 logical px = 60 px at scale 1.5), Gruvbox.
+// Top edge: the bottom edge belongs to the on-screen keyboard swipe.
+// No launcher button: Super+Space, Super+R or a swipe in from the left edge.
+// Icons: Material Design glyphs from FiraCode Nerd Font, each wrapped in a span
+// so size, baseline and the gap to the text are the same everywhere. (Font
+// Awesome 7's glyphs overflow their advance width: gaps collapsed, off-centre.)
 {
-    // "layer": "top", // Waybar at top layer
-    
-    // "position": "bottom", // Waybar position (top|bottom|left|right)
-    
-    "height": 30, // Waybar height (to be removed for auto height)
-    // "width": 1280, // Waybar width
-    
-    "spacing": 4, // Gaps between modules (4px)
-    // Choose the order of the modules
+    "layer": "top",
+    "position": "top",
+    "height": 40,
+    "spacing": 4,
 
-    // Load Modules
-    "include": [
-        "~/.config/ml4w/settings/waybar-quicklinks.json",
-        "~/.config/waybar/modules.json"
-    ],    
-    "modules-left": [
-        "custom/appmenu",
-        "group/quicklinks",
-        "hyprland/window"
-    ],
-    "modules-center": [
-        "hyprland/workspaces"
-    ],
-    "modules-right": [
-        "mpd", 
-        "pulseaudio", 
-        "network", 
-        "cpu", 
-        "memory", 
-        "keyboard-state", 
-        "battery", 
-        "clock", 
-        "custom/osk",
-        "tray",
-        "custom/exit"
-    ]
+    "modules-left":   ["hyprland/workspaces"],
+    "modules-center": ["clock"],
+    "modules-right":  ["group/status"],
+
+    // One island on the right instead of a pill per module
+    "group/status": {
+        "orientation": "horizontal",
+        "modules": ["pulseaudio", "network", "battery", "custom/osk", "tray", "custom/power"]
+    },
+
+    "hyprland/workspaces": {
+        "format": "{id}",
+        "on-click": "activate",
+        "all-outputs": true,
+        "persistent-workspaces": { "*": 5 }
+    },
+
+    "clock": {
+        "format": "{:%H:%M}",
+        "format-alt": "{:%a %-d %b  %H:%M}",
+        "tooltip-format": "<tt><small>{calendar}</small></tt>"
+    },
+
+    "pulseaudio": {
+        "format": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>{icon}</span>  {volume}%",
+        "format-muted": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰝟</span>  muted",
+        "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
+        "scroll-step": 5,
+        "on-click": "pavucontrol",
+        "on-click-right": "pamixer -t"
+    },
+
+    "network": {
+        "format-wifi": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>{icon}</span>  {signalStrength}%",
+        "format-ethernet": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰈀</span>",
+        "format-disconnected": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰤮</span>  offline",
+        "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)",
+        "tooltip-format-ethernet": "{ifname} {ipaddr}/{cidr}",
+        "on-click": "kitty -e iwctl"
+    },
+
+    "battery": {
+        "states": { "warning": 30, "critical": 15 },
+        "format": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>{icon}</span>  {capacity}%",
+        "format-charging": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰂄</span>  {capacity}%",
+        "format-plugged": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰚥</span>  {capacity}%",
+        "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰂂", "󰁹"],
+        "tooltip-format": "{timeTo}"
+    },
+
+    // On-screen keyboard toggle (wvkbd)
+    "custom/osk": {
+        "format": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰌌</span>",
+        "tooltip": false,
+        "on-click": "pkill --signal RTMIN -x wvkbd-mobintl"
+    },
+
+    "tray": {
+        "icon-size": 20,
+        "spacing": 12
+    },
+
+    "custom/power": {
+        "format": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰐥</span>",
+        "tooltip": false,
+        "on-click": "~/.config/hypr/scripts/power-menu.sh"
+    }
 }

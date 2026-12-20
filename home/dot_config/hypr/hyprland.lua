@@ -93,6 +93,10 @@ end)
 
 -- See https://wiki.hypr.land/configuring/core/environment-variables/
 
+-- Cursor: capitaine-cursors (xcursor only; Hyprland falls back to it).
+-- GTK apps take theme/cursor from gsettings, set by chezmoi's
+-- run_onchange_after_gsettings.sh.
+hl.env("XCURSOR_THEME", "capitaine-cursors")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 
@@ -129,8 +133,9 @@ hl.config({
         border_size = 2,
 
         col = {
-            active_border   = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
-            inactive_border = "rgba(595959aa)",
+            -- Gruvbox: yellow -> orange when focused, bg2 otherwise
+            active_border   = { colors = {"rgba(d79921ee)", "rgba(d65d0eee)"}, angle = 45 },
+            inactive_border = "rgba(504945aa)",
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -364,6 +369,7 @@ hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("uwsm check is-active && uwsm stop ||
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 

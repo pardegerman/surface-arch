@@ -2,6 +2,11 @@
 # Copy system/etc/* into /etc and enable the listed systemd units.
 # Shows a diff and asks before replacing a file that differs; keeps a .bak copy.
 set -euo pipefail
+if [[ $EUID -eq 0 ]]; then
+    echo "Run as your normal user (not with sudo): it calls sudo itself, and" >&2
+    echo "the user-service step needs your session." >&2
+    exit 1
+fi
 cd "$(dirname "$0")"
 
 changed=0

@@ -1,16 +1,17 @@
 # Setup log
 
-Hardware: Surface Go (1st gen), Pentium 4415Y, 1800×1200 screen at scale 2,
-Type Cover, pen. Stock `linux` kernel, btrfs, greetd → tuigreet → uwsm → Hyprland
-(Lua config, `~/.config/hypr/hyprland.lua`). Network: iwd + systemd-networkd.
+Hardware: Surface Go (1st gen), Pentium 4415Y, 1800×1200 screen at scale 1.5,
+Swedish Type Cover, touchscreen + pen. Stock `linux` kernel, btrfs, greetd →
+regreet (in a minimal Hyprland) → uwsm → Hyprland (Lua config,
+`~/.config/hypr/hyprland.lua`). Network: iwd + systemd-networkd.
 
 ## Plan
 
 1. **Basics** ✅
-2. **Tablet** ✅ (pending gesture test)
+2. **Tablet** ✅
 3. **linux-surface kernel** (optional: cameras, maybe better battery/suspend)
-4. **Protection**: snapper + snap-pac, firewall, this repo ← do before step 3
-5. **Look and feel**: GTK/Qt themes, cursor, touch-friendly waybar
+4. **Protection**: snapper + snap-pac, firewall, this repo ✅
+5. **Look and feel**: GTK/Qt themes, cursor, touch-friendly waybar ✅ (Gruvbox)
 
 ## 1. Basics (2026-12-20) ✅
 
@@ -24,7 +25,7 @@ Type Cover, pen. Stock `linux` kernel, btrfs, greetd → tuigreet → uwsm → H
 - `hypridle.conf`: dim 2.5 min, lock 5, screen off 5.5, suspend 15.
 - No network-manager-applet: it doesn't work with iwd (try `impala` / `iwgtk`).
 
-## 2. Tablet (2026-12-20)
+## 2. Tablet (2026-12-20) ✅
 
 - power-profiles-daemon, bluez + blueman (tray applet autostarted).
 - Auto-rotation: iio-sensor-proxy + `iio-hyprland-git` (AUR).
@@ -40,9 +41,10 @@ Type Cover, pen. Stock `linux` kernel, btrfs, greetd → tuigreet → uwsm → H
   pinned to Hyprland 0.57.2), loaded from `hyprland.lua`:
   3-finger swipe left/right = workspace, swipe up from bottom edge = show
   keyboard, 3-finger swipe down = hide keyboard, swipe in from left edge =
-  launcher, 3-finger long-press + drag = move window.
+  launcher, 3-finger long-press + drag = move window. Tested on the device:
+  all work well.
 
-## 4. Protection (2026-12-20, in progress)
+## 4. Protection (2026-12-20) ✅
 
 - This repo (`~/dev/surface-arch`): packages, `/etc` files, dotfiles via chezmoi.
 - Snapshots: snapper + snap-pac, config `root` for `/` only. No timeline
@@ -59,7 +61,7 @@ Type Cover, pen. Stock `linux` kernel, btrfs, greetd → tuigreet → uwsm → H
 - Firewall: plain nftables, `system/etc/nftables.conf` (drop incoming except
   replies, ICMP, mDNS, DHCPv6). Drop-in `nftables.service.d/override.conf`
   adds RemainAfterExit/reload/stop, which Arch's unit lacks.
-- **Todo:** push repo to GitHub.
+- Repo pushed to GitHub (public).
 
 ## Fixes (2026-12-20)
 
@@ -95,8 +97,68 @@ Exceptions: Claude Code in `~/.local/bin` (its own installer, self-updating);
 ML4W sources in `~/ml4w` and `~/Downloads/hyprland-starter`. Mirror list added
 to `system/etc/pacman.d/`.
 
-## Notes
+## Cleanup (2026-12-20)
 
-- `~/.config/hypr/hyprland.conf` and `conf/` are unused ML4W leftovers.
-- waybar config and the wallpapers in `~/.config/ml4w/wallpapers` are also
-  ML4W leftovers; replace in step 5.
+- Removed unused ML4W leftovers: `~/.config/hypr/hyprland.conf` and `conf/`,
+  the sources in `~/ml4w` and `~/Downloads/hyprland-starter`, and the old
+  `.bak` files in `~/.config/hypr`. Backup (not in the repo):
+  `~/backups/ml4w-leftovers-2026-12-20.tar.zst`.
+
+## 5. Look and feel (2026-12-20) ✅
+
+One palette everywhere: Gruvbox dark (bg `#282828`, fg `#ebdbb2`, accent
+yellow `#d79921` / orange `#d65d0e`). Fonts: Fira Sans, FiraCode Nerd Font Mono.
+
+- GTK: `Gruvbox-Dark` from a local package, `pkgbuilds/gruvbox-gtk-theme`.
+  The AUR's `gruvbox-gtk-theme-git` depends on `gtk-engine-murrine` (GTK 2),
+  which needs `gtk2`, no longer in the official repos; we have no GTK 2 apps.
+  The local package is pinned to one upstream commit and builds only dark +
+  light. GTK 3 logs a harmless `border-spacing` warning from the theme's CSS.
+- Icons `gruvbox-plus-icon-theme` (AUR), cursor `capitaine-cursors`.
+- On Wayland GTK reads gsettings, not `settings.ini`: chezmoi's
+  `run_onchange_after_gsettings.sh` sets theme, icons, cursor, fonts and
+  `prefer-dark`; `gtk-3.0`/`gtk-4.0/settings.ini` are a fallback.
+  `XCURSOR_THEME` is set in `hyprland.lua` (takes effect at next login).
+- Qt: not themed, there are no Qt apps. Revisit (kvantum +
+  `kvantum-theme-gruvbox-git`) if one shows up.
+- waybar rewritten: top, 40 px high, one config file, three islands:
+  workspaces (left), bare clock (centre), and one `group/status` pill on the
+  right (readouts | buttons, with a short divider drawn as a background line,
+  since margins on it made the bar grow to 54 px). Workspaces 1-5,
+  clock (centre), volume, Wi-Fi (tap → `iwctl` in kitty), battery,
+  keyboard toggle, tray, power. Dropped cpu/memory/mpd, the ML4W quicklinks
+  and the launcher button. Icons are Material Design glyphs from FiraCode
+  Nerd Font in a Pango span (fixed size and baseline); Font Awesome 7's
+  glyphs overflow their width, which collapsed the icon/text gap and put the
+  keyboard icon off-centre.
+- Launcher (rofi): `Super+Space` (new), `Super+R`, or swipe in from the left
+  edge. rofi merges its built-in theme under ours, so every row state needs
+  an explicit text colour (unselected rows were dark-on-dark).
+- Power menu: `~/.config/hypr/scripts/power-menu.sh` (rofi). Replaced wlogout,
+  which ML4W had sideloaded (not from a repo) and whose "Exit" ran
+  `killall -9 Hyprland` instead of `uwsm stop`. Lock goes through
+  `loginctl lock-session`, so it only locks with the Type Cover attached.
+- kitty, rofi (bigger rows, icons, yellow match highlight), dunst, hyprlock, Hyprland borders: Gruvbox.
+- Wallpaper: Gruvbox stripes from `gruvbox-wallpaper` (AUR, four SVGs), the
+  centred variant so it survives rotation. hyprpaper can't load that SVG, so
+  chezmoi's `run_onchange_after_wallpaper.sh` renders it with rsvg-convert to
+  `~/.local/share/wallpapers/gruvbox-stripes.png` (3200x1800: no upscaling in
+  landscape or portrait).
+- hyprpaper had never shown a wallpaper, not even ML4W's: since 0.8 it wants
+  a `wallpaper { monitor = ... path = ... }` block and silently ignores the old
+  `preload =` / `wallpaper = ,path` lines ("Monitor eDP-1 has no target"); what
+  showed was Hyprland's default background.
+- Lock screen and login screen: plain Gruvbox background, no wallpaper.
+  Lock screen password field: 10 px corners like the rest, no placeholder,
+  Fira Sans (it had no font set and fell back to the default sans).
+- Login screen: regreet uses the same theme, icons, cursor and font
+  (`regreet.toml`); the greeter Hyprland sets the cursor too.
+  `regreet.css` brings the colours in line with the desktop (the GTK theme
+  uses `#1d2021` and a teal accent) and makes the fields 35 px: regreet
+  hard-codes 45 px rows, so the CSS shrinks the fields with a vertical margin.
+  Test without logging out: `regreet --demo -l /tmp/regreet.log -s FILE`.
+- Removed the last ML4W configs (`~/.config/ml4w`, `ml4w-hyprland-settings`,
+  `wlogout`) and alacritty (ML4W's terminal; kitty is ours). Backups (not in
+  the repo) in `~/backups/`.
+- `system/apply.sh` now refuses to run as root: it calls sudo itself, and
+  under sudo the `systemctl --user` step fails.

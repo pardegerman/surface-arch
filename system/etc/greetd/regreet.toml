@@ -1,7 +1,12 @@
 # regreet (login screen) settings. Sessions come from /usr/share/wayland-sessions;
 # regreet remembers the last user and session, so pick
 # "Hyprland (uwsm-managed)" once and it stays the default.
+# Look: Gruvbox, same packages as the desktop (installed system-wide, so the
+# greeter user can read them).
 
 [GTK]
 application_prefer_dark_theme = true
-
+theme_name = "Gruvbox-Dark"
+icon_theme_name = "Gruvbox-Plus-Dark"
+cursor_theme_name = "capitaine-cursors"
+font_name = "Fira Sans 12"

@@ -5,6 +5,10 @@
 hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1.5 })
 hl.monitor({ output = "",      mode = "preferred", position = "auto", scale = "auto" })
 
+-- Same cursor as the desktop session
+hl.env("XCURSOR_THEME", "capitaine-cursors")
+hl.env("XCURSOR_SIZE", "24")
+
 hl.config({
     input = {
         kb_layout = "se",
