@@ -1,0 +1,49 @@
+# Local package: hyprgrass, touchscreen gestures for Hyprland.
+#
+# Hyprland plugins only load into the exact Hyprland version they were built
+# against, so this package is pinned to one Hyprland release. When Hyprland is
+# updated, pacman will refuse (hyprland=$_hyprland is a hard dependency) until
+# this package is rebuilt:
+#   1. find the hyprgrass commit for the new Hyprland in hyprgrass's
+#      hyprpm.toml (commit_pins), e.g.
+#      curl -s https://raw.githubusercontent.com/horriblename/hyprgrass/main/hyprpm.toml
+#   2. update _hyprland, _commit (and pkgver if hyprgrass's VERSION changed)
+#   3. makepkg -si
+# Or remove the plugin for a while: sudo pacman -R hyprgrass
+
+pkgname=hyprgrass
+pkgver=0.8.2
+pkgrel=1
+_hyprland=0.57.2
+_commit=50e166017adc294c0c780c123022deebe99a4b05   # pinned for Hyprland 0.57.2
+pkgdesc="Hyprland plugin for touchscreen gestures (built for Hyprland $_hyprland)"
+arch=(x86_64)
+url=https://github.com/horriblename/hyprgrass
+license=(BSD-3-Clause)
+depends=("hyprland=$_hyprland")
+makedepends=(git meson ninja cmake glm)
+source=("git+$url.git#commit=$_commit"
+        "git+https://github.com/WayfireWM/wf-touch.git")
+sha256sums=(SKIP SKIP)
+
+prepare() {
+  cd hyprgrass
+  # use the wf-touch clone makepkg already fetched, at the commit hyprgrass pins
+  git submodule init
+  git config submodule.wf-touch.url "$srcdir/wf-touch"
+  git -c protocol.file.allow=always submodule update
+}
+
+build() {
+  meson setup build hyprgrass --prefix=/usr --buildtype=release -Dtests=disabled
+  meson compile -C build
+}
+
+package() {
+  install -Dm755 build/src/libhyprgrass.so "$pkgdir/usr/lib/hyprgrass/libhyprgrass.so"
+  install -Dm644 hyprgrass/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  if [[ -d hyprgrass/extras ]]; then
+    install -d "$pkgdir/usr/share/hyprgrass"
+    cp -r hyprgrass/extras "$pkgdir/usr/share/hyprgrass/"
+  fi
+}

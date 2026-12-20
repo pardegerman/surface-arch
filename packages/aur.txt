@@ -1,0 +1,4 @@
+iio-hyprland-git
+wlogout
+wvkbd
+yay

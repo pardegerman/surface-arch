@@ -1,0 +1,9 @@
+pipewire-pulse.service
+wireplumber.service
+p11-kit-server.socket
+pipewire-pulse.socket
+pipewire.socket
+waybar.service
+hyprpaper.service
+hypridle.service
+cliphist.service

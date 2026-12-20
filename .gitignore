@@ -1,0 +1,11 @@
+# makepkg output and fetched sources: keep only the recipe files
+pkgbuilds/*/*
+!pkgbuilds/*/PKGBUILD
+!pkgbuilds/*/.SRCINFO
+!pkgbuilds/*/*.install
+!pkgbuilds/*/*.patch
+
+# editor / backup leftovers
+*.bak
+*.bak-*
+*~

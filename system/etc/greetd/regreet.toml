@@ -1,0 +1,7 @@
+# regreet (login screen) settings. Sessions come from /usr/share/wayland-sessions;
+# regreet remembers the last user and session, so pick
+# "Hyprland (uwsm-managed)" once and it stays the default.
+
+[GTK]
+application_prefer_dark_theme = true
+

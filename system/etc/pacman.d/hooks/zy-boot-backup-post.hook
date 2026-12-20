@@ -1,0 +1,14 @@
+# Copy /boot (a separate FAT partition, not in btrfs snapshots) into /.bootbackup
+# so every snapper snapshot holds the kernel + initramfs matching its modules.
+# Used by scripts/rollback.sh. Name order matters: runs after 90-mkinitcpio-install, before snap-pac's zz-snap-pac-post.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Path
+Target = usr/lib/modules/*/vmlinuz
+
+[Action]
+Description = Backing up /boot to /.bootbackup (post-transaction)...
+When = PostTransaction
+Exec = /usr/bin/rsync -a --delete /boot/ /.bootbackup/
