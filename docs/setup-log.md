@@ -9,7 +9,7 @@ regreet (in a minimal Hyprland) → uwsm → Hyprland (Lua config,
 
 1. **Basics** ✅
 2. **Tablet** ✅
-3. **linux-surface kernel** (optional: cameras, maybe better battery/suspend)
+3. **linux-surface kernel**: looked at, skipped (everything works on stock `linux`)
 4. **Protection**: snapper + snap-pac, firewall, this repo ✅
 5. **Look and feel**: GTK/Qt themes, cursor, touch-friendly waybar ✅ (Gruvbox)
 
@@ -43,6 +43,74 @@ regreet (in a minimal Hyprland) → uwsm → Hyprland (Lua config,
   keyboard, 3-finger swipe down = hide keyboard, swipe in from left edge =
   launcher, 3-finger long-press + drag = move window. Tested on the device:
   all work well.
+
+## 3. linux-surface kernel (2026-12-21): skipped
+
+linux-surface's own feature matrix marks every Surface Go (1st gen) feature
+as working, none of them needing their kernel; their Surface Go page says it
+"works well without any special kernels". Checked on stock `linux` 7.3.9:
+
+- Cameras (the reason for this step) work: ipu3-cio2 finds ov5693 (front),
+  ov8865 (back, dw9719 focus) and ov7251 (IR); libcamera lists the front and
+  back cameras, and `cam` captures 30 fps from both. Colours are a bit off
+  (front slightly purple, back yellow-green): that's libcamera's tuning, not
+  the kernel. `pipewire-libcamera` makes PipeWire offer them to apps as
+  "Built-in Front/Back Camera".
+- Firefox: upstream ships `media.webrtc.camera.allow-pipewire` off (Fedora
+  turns it on, Arch doesn't), so Firefox only looked for plain V4L2 webcams
+  and found none. `system/etc/firefox/policies/policies.json` sets it to true
+  as a default (still changeable in about:config). The same policy sets
+  `media.navigator.video.default_width/height` to 1280x720: Firefox's
+  "adaptive" default (0) gives sites that don't ask for a size 640x480, the
+  dark, soft binned mode. At 720p and up the picture is good (same in qcam).
+- Through PipeWire the cameras offer at most 1280x720: PipeWire's libcamera
+  source hard-codes the VideoRecording role, and libcamera's IPU3 handler
+  advertises that role only up to 1280x720 (`kViewfinderSize`), though the
+  ImgU can do more (qcam shows 1920x1080 fine). Local patch
+  `libcamera-ipu3-video-full-range.patch` (libcamera 0.7.2-4.2) advertises the
+  full output range for video roles, default still 720p. Not upstream: when
+  Arch ships 0.8.x, check whether it's still needed before letting it go.
+  Tested on both cameras: every advertised size streams with `cam` (front
+  ~28-30 fps throughout; back ~30 fps up to 1536x864, ~15 fps above), and
+  through PipeWire (GStreamer), including bursts of size changes 0.1 s apart.
+- Known quirk, accepted: webcamtests' "Detecting the maximum supported
+  resolution" probe freezes the front camera in Firefox (the stream stays
+  "running" with no frames; the test ends at 1280x720, 0 FPS). The back
+  camera completes (15 FPS at 3200x1800). Pages that ask for one size work
+  at every size, so it's in Firefox's handling of that probe. To dig in
+  later: `MOZ_LOG=CamerasParent:5,VideoEngine:5,MediaManager:4`.
+- libcamera 0.7.2 crashed WirePlumber when Firefox opened a camera: the IPU3
+  pipeline aborts on `std::clamp` (lo > hi) for some resolutions, e.g. 640x360
+  on the ov5693. Fixed upstream in b7a4bfe (libcamera 0.8.0, 2026-11-01);
+  Arch is still on 0.7.2 (flagged out of date). Local package
+  `pkgbuilds/libcamera`: Arch's 0.7.2 PKGBUILD plus that patch, trimmed to
+  libcamera, -ipa and -tools with only the ipu3 and uvcvideo pipelines.
+  pkgrel 4.x, so Arch's 0.8.0 replaces it on a normal upgrade.
+- Picture quality: libcamera has no tuning file for ov5693/ov8865 (falls back
+  to `uncalibrated.yaml`, also in 0.8.0), whose auto-exposure target (0.16)
+  left the picture dark (~40/255 mean luma in a dim room).
+  `system/etc/libcamera/ipa/ipu3/{ov5693,ov8865}.yaml` are the same file with
+  `relativeLuminanceTarget: 0.5` (0.4 measured ~85-90; 0.5 a bit brighter,
+  some risk of clipped highlights in bright light). libcamera reads
+  `/etc/libcamera/ipa/ipu3/<sensor>.yaml` before the fallback. The back camera
+  at 640x480 stays dark: that sensor mode runs at ~94 fps, so exposure time is
+  capped; at 720p (30 fps) it's fine. Colour is still the generic tuning.
+- In Firefox both cameras deliver frames (front ~30 fps, back 50+), but sites
+  such as webcamtests show "fps = 0": PipeWire's libcamera source puts no
+  framerate in its format, so the track's `frameRate` setting is 0. Cosmetic.
+- Expect: usable at 720p in good light. Dark, soft and tinted at 640x480 (a
+  binned, high-fps sensor mode, which is what pages that don't ask for a size
+  get) and in dim light. No colour calibration (CCM) or lens tuning exists for
+  these sensors upstream, so that's the current limit.
+- Battery, suspend (s2idle and deep), Wi-Fi (ath10k), touch, pen: already fine.
+- Their kernel would add Secure Boot signing (not used here) and a Wi-Fi
+  firmware workaround for older firmware (not needed). Performance modes are
+  unsupported on this model either way.
+- Lag: their Arch package rebuilds Arch's own kernel tags, so point releases
+  follow within days (it was even ahead: 7.3.10 vs Arch's 7.3.9); new major
+  versions can take longer while patches are rebased.
+- Warning from their wiki, whatever the kernel: on the 64 GB eMMC model don't
+  install UEFI firmware 1.0.34.0 ("No Bootable Device").
 
 ## 4. Protection (2026-12-20) ✅
 

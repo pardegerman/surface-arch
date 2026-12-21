@@ -1,0 +1,18 @@
+{
+  "policies": {
+    "Preferences": {
+      "media.webrtc.camera.allow-pipewire": {
+        "Value": true,
+        "Status": "default"
+      },
+      "media.navigator.video.default_width": {
+        "Value": 1280,
+        "Status": "default"
+      },
+      "media.navigator.video.default_height": {
+        "Value": 720,
+        "Status": "default"
+      }
+    }
+  }
+}

@@ -1,0 +1,186 @@
+# Local package: libcamera 0.7.2 with the upstream IPU3 crash fix.
+#
+# Arch's libcamera 0.7.2 aborts in ImgUDevice::calculatePipeConfig()
+# (std::clamp with lo > hi) when an app asks for some resolutions, e.g.
+# Firefox asking the Surface Go's ov5693 for 640x360. WirePlumber hosts
+# libcamera, so the crash takes WirePlumber (and audio) down with it.
+# Fixed upstream in b7a4bfe "pipeline: ipu3: Fix unsigned wrap in IF height
+# search" (in libcamera 0.8.0), backported here as a patch.
+#
+# Second, local patch (not upstream): the IPU3 handler advertises video
+# streams only up to 1280x720; PipeWire always asks for VideoRecording and
+# only offers advertised sizes, so apps capped out at 720p.
+# libcamera-ipu3-video-full-range.patch advertises the full output range
+# (default stays 1280x720). Check whether 0.8.x still needs it before
+# dropping this package; if it does, keep the package and carry the patch.
+#
+# Based on Arch's PKGBUILD for 0.7.2-4, trimmed to what this machine uses:
+#   - only libcamera, libcamera-ipa and libcamera-tools (cam, qcam);
+#     no docs, GStreamer plugin, Python bindings or lc-compliance
+#   - only the ipu3 (built-in cameras) and uvcvideo (USB webcams) pipelines
+#   - no test suite
+# pkgrel 4.x sorts after Arch's 0.7.2-4 and before any 0.8.0, so when Arch
+# ships 0.8.0 a normal `pacman -Syu` replaces this package (and with it the
+# full-range patch, see above).
+
+pkgbase=libcamera
+pkgname=(libcamera libcamera-ipa libcamera-tools)
+pkgver=0.7.2
+pkgrel=4.2
+_commit=191e202178f02430b5942397c70d215cdd2056fa   # tag v0.7.2
+pkgdesc="A complex camera support library for Linux, Android, and ChromeOS"
+arch=(x86_64)
+url="https://libcamera.org/"
+_url=https://git.libcamera.org/libcamera/libcamera.git
+makedepends=(
+  git
+  libdrm
+  libevent
+  libjpeg-turbo
+  libtiff
+  libyaml
+  libyuv
+  meson
+  openssl
+  python-jinja
+  python-ply
+  python-pyyaml
+  qt6-base
+  sdl2
+  systemd
+)
+source=(
+  "git+$_url#commit=$_commit"
+  libcamera-ipu3-fix-unsigned-wrap.patch
+  libcamera-ipu3-video-full-range.patch
+)
+sha256sums=('SKIP'
+            '674074312f9eb2924c7a19e9ad619d626e93710c03d6c2c109db956f8c226479'
+            '2706db74154f2e775d3a76531e4e6f493cb5fc83c6da489610957e8cdaf1f1d0')
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+prepare() {
+  cd $pkgbase
+  patch -Np1 < ../libcamera-ipu3-fix-unsigned-wrap.patch
+  patch -Np1 < ../libcamera-ipu3-video-full-range.patch
+
+  # add version, so that utils/gen-version.sh may rely on it
+  printf "%s\n" "$pkgver" > .tarball-version
+}
+
+build() {
+  local meson_options=(
+    -D v4l2=enabled
+    -D tracing=disabled
+    -D test=false
+    -D documentation=disabled
+    -D gstreamer=disabled
+    -D pycamera=disabled
+    -D lc-compliance=disabled
+    -D cam=enabled
+    -D qcam=enabled
+    -D pipelines=ipu3,uvcvideo
+    -D ipas=ipu3
+  )
+
+  arch-meson $pkgbase build "${meson_options[@]}"
+  meson compile -C build
+}
+
+package_libcamera() {
+  license=(
+    Apache-2.0
+    CC0-1.0
+    'GPL-2.0-only WITH Linux-syscall-note'
+    GPL-2.0-or-later
+    LGPL-2.1-or-later
+    'GPL-2.0-or-later WITH Linux-syscall-note OR BSD-3-Clause'
+    'GPL-2.0-or-later WITH Linux-syscall-note OR MIT'
+  )
+  depends=(
+    glibc
+    gnutls
+    libcamera-ipa
+    libelf
+    libgcc
+    libglvnd
+    libstdc++
+    libunwind
+    libyaml
+    libyuv
+    sh
+    systemd-libs libudev.so
+  )
+  optdepends=('libcamera-tools: for applications')
+  provides=(libcamera.so libcamera-base.so)
+
+  meson install -C build --destdir "$pkgdir"
+  install -vDm 644 $pkgbase/LICENSES/{BSD-3-Clause,Linux-syscall-note,MIT}.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+
+  (
+    cd "$pkgdir"
+    _pick $pkgbase-ipa usr/lib/libcamera/
+    _pick $pkgbase-tools usr/bin/{cam,libcamera-bug-report,qcam}
+  )
+}
+
+package_libcamera-ipa() {
+  pkgdesc+=" - signed IPA"
+  license=(
+    BSD-2-Clause
+    CC-BY-SA-4.0
+    CC0-1.0
+    GPL-2.0-or-later
+    LGPL-2.1-or-later
+  )
+  depends=(
+    glibc
+    libcamera libcamera.so libcamera-base.so
+    libgcc
+    libstdc++
+  )
+  # stripping requires re-signing of IPA libs, so we do it manually
+  options=(!strip)
+
+  strip $pkgname/usr/lib/libcamera/*{.so,proxy}
+  for _lib in $pkgname/usr/lib/libcamera/*.so; do
+    $pkgbase/src/ipa/ipa-sign.sh "$(find build -type f -iname "*ipa-priv-key.pem")" "$_lib" "$_lib.sign"
+  done
+  mv -v $pkgname/* "$pkgdir"
+  install -vDm 644 $pkgbase/LICENSES/BSD-2-Clause.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}
+
+package_libcamera-tools() {
+  pkgdesc+=" - tools"
+  license=(
+    BSD-2-Clause
+    CC0-1.0
+    GPL-2.0-or-later
+    LGPL-2.1-or-later
+  )
+  depends=(
+    glibc
+    libcamera libcamera.so libcamera-base.so
+    libdrm
+    libevent libevent-2.1.so libevent_pthreads-2.1.so
+    libgcc
+    libjpeg-turbo libjpeg.so
+    libstdc++
+    libtiff libtiff.so
+    libyaml
+    qt6-base
+    sdl2
+  )
+
+  mv -v $pkgname/* "$pkgdir"
+  install -vDm 644 $pkgbase/LICENSES/BSD-2-Clause.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

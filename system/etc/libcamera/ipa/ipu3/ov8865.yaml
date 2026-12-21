@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: CC0-1.0
+# libcamera IPU3 tuning for the Surface Go back camera (ov8865).
+# libcamera ships no tuning for this sensor and falls back to
+# /usr/share/libcamera/ipa/ipu3/uncalibrated.yaml (same algorithms, default
+# AGC target 0.16, which leaves the picture dark). Only change: a higher
+# auto-exposure target, 0.5. Measured in a dim room: 0.16 ~40/255 mean
+# luma, 0.3 ~68, 0.4 ~90 (0.5 not measured, ~105-110 expected)
+# Test changes without touching /etc:
+#   LIBCAMERA_IPA_CONFIG_PATH=DIR cam -c N --capture=150 ...  (DIR/ipu3/ov8865.yaml)
+%YAML 1.1
+---
+version: 1
+algorithms:
+  - Af:
+  - Agc:
+      relativeLuminanceTarget: 0.5
+  - Awb:
+  - BlackLevelCorrection:
+  - ToneMapping:
+...

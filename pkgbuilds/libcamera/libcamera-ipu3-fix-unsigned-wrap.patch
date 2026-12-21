@@ -1,0 +1,67 @@
+From b7a4bfe13e8427da92c4e5613b87feafec682caa Mon Sep 17 00:00:00 2001
+From: Petr Karnakov <pkarnakov@gmail.com>
+Date: Sat, 24 Oct 2026 17:27:43 +0200
+Subject: [PATCH] libcamera: pipeline: ipu3: Fix unsigned wrap in IF height
+ search
+
+calculatePipeConfig() tries IF heights down to in.height -
+kIFMaxCropHeight, and calculateBDSHeight() then crops up to another
+kIFMaxCropHeight lines from each of them. For an IF height below
+kIFMaxCropHeight, the minimum IF height in calculateBDSHeight() wraps
+around and becomes the lower bound of std::clamp() with lo > hi. With
+_GLIBCXX_ASSERTIONS this aborts, e.g. on a Surface Go 3 (ov5693, 1296x972
+input) when 640x360 is requested.
+
+Don't try IF sizes below kIFMaxCropWidth x kIFMaxCropHeight. This also
+stops the search loops from wrapping, and running practically forever,
+for an input exactly kIFMaxCropHeight lines high.
+
+Closes: https://gitlab.freedesktop.org/camera/libcamera/-/work_items/366
+Suggested-by: Jacopo Mondi <jacopo.mondi@ideasonboard.com>
+Reviewed-by: Jacopo Mondi <jacopo.mondi@ideasonboard.com>
+Reviewed-by: Daniel Scally <dan.scally@ideasonboard.com>
+Tested-by: Daniel Scally <dan.scally@ideasonboard.com>
+Signed-off-by: Petr Karnakov <pkarnakov@gmail.com>
+Signed-off-by: Jacopo Mondi <jacopo.mondi@ideasonboard.com>
+---
+ src/libcamera/pipeline/ipu3/imgu.cpp | 15 ++++++++++-----
+ 1 file changed, 10 insertions(+), 5 deletions(-)
+
+diff --git a/src/libcamera/pipeline/ipu3/imgu.cpp b/src/libcamera/pipeline/ipu3/imgu.cpp
+index bb36c06e8..bf5c33da5 100644
+--- a/src/libcamera/pipeline/ipu3/imgu.cpp
++++ b/src/libcamera/pipeline/ipu3/imgu.cpp
+@@ -407,11 +407,18 @@ ImgUDevice::PipeConfig ImgUDevice::calculatePipeConfig(Pipe *pipe)
+ 	float bdsSF = static_cast<float>(in.width) / gdc.width;
+ 	float sf = findScaleFactor(bdsSF, bdsScalingFactors, true);
+ 
+-	/* Populate the configurations vector by scaling width and height. */
++	/*
++	 * Populate the configurations vector by scaling width and height.
++	 *
++	 * calculateBDSHeight() crops up to kIFMaxCropHeight lines from the IF
++	 * height, so don't go below that, or its minimum IF height wraps.
++	 */
+ 	unsigned int ifWidth = utils::alignUp(in.width, ImgUDevice::kIFAlignWidth);
+ 	unsigned int ifHeight = utils::alignUp(in.height, ImgUDevice::kIFAlignHeight);
+-	unsigned int minIfWidth = in.width - ImgUDevice::kIFMaxCropWidth;
+-	unsigned int minIfHeight = in.height - ImgUDevice::kIFMaxCropHeight;
++	unsigned int minIfWidth = std::max(in.width - ImgUDevice::kIFMaxCropWidth,
++					   ImgUDevice::kIFMaxCropWidth);
++	unsigned int minIfHeight = std::max(in.height - ImgUDevice::kIFMaxCropHeight,
++					    ImgUDevice::kIFMaxCropHeight);
+ 	while (ifWidth >= minIfWidth) {
+ 		while (ifHeight >= minIfHeight) {
+ 			Size iif{ ifWidth, ifHeight };
+@@ -425,8 +432,6 @@ ImgUDevice::PipeConfig ImgUDevice::calculatePipeConfig(Pipe *pipe)
+ 	/* Repeat search by scaling width first. */
+ 	ifWidth = utils::alignUp(in.width, ImgUDevice::kIFAlignWidth);
+ 	ifHeight = utils::alignUp(in.height, ImgUDevice::kIFAlignHeight);
+-	minIfWidth = in.width - ImgUDevice::kIFMaxCropWidth;
+-	minIfHeight = in.height - ImgUDevice::kIFMaxCropHeight;
+ 	while (ifHeight >= minIfHeight) {
+ 		/*
+ 		 * \todo This procedure is probably broken:
+-- 
+GitLab
+

@@ -46,6 +46,7 @@ pavucontrol
 pipewire
 pipewire-alsa
 pipewire-jack
+pipewire-libcamera
 pipewire-pulse
 polkit-gnome
 power-profiles-daemon
