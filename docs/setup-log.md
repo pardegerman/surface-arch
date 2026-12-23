@@ -177,6 +177,13 @@ as working, none of them needing their kernel; their Surface Go page says it
   to systemd hooks), took the new `fortran.conf` and tpm2-tss profiles
   (never edited). `mkinitcpio.conf` and `locale.gen` were only on the live
   system: now in `system/etc/`.
+- Greeter: `GDK_DEBUG=no-portals` in `hyprland-greeter.lua`. regreet started
+  xdg-desktop-portal-hyprland as user `greeter`, and it segfaulted in exit()
+  when the greeter's Hyprland quit after login: a core dump on every boot,
+  which postflight flagged each time. The login screen needs no portals.
+- `/boot` mounted `fmask=0077,dmask=0077` (was 0022): bootctl warned that
+  `/boot` and its random-seed file were world-readable. fstab stays out of
+  the repo (disk UUIDs).
 
 ## Sideload audit (2026-12-20)
 

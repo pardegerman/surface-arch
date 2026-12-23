@@ -9,6 +9,11 @@ hl.monitor({ output = "",      mode = "preferred", position = "auto", scale = "a
 hl.env("XCURSOR_THEME", "capitaine-cursors")
 hl.env("XCURSOR_SIZE", "24")
 
+-- No desktop portals at the login screen: regreet (GTK 4) would start
+-- xdg-desktop-portal-hyprland, which segfaults when this Hyprland exits
+-- after login (a core dump on every boot), and the greeter needs none.
+hl.env("GDK_DEBUG", "no-portals")
+
 hl.config({
     input = {
         kb_layout = "se",

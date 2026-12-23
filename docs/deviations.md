@@ -28,6 +28,7 @@ These survive updates, but an update can make them wrong or unnecessary.
 | `system/etc/greetd/*.toml` | greetd's parser isn't full TOML: no trailing `# comments` | `greetd` | `greetd --config /etc/greetd/config.toml` as a normal user stops at "Permission denied", nothing else |
 | `system/etc/greetd/regreet.css` | Desktop colours; fields shrunk with margins because regreet hard-codes 45 px rows | `greetd-regreet`, `gruvbox-gtk-theme` | `regreet --demo -l /tmp/regreet.log` looks right (fields 35 px, yellow Login) |
 | `system/etc/greetd/hyprland-greeter.lua` | Minimal Hyprland for the login screen | `hyprland` | `Hyprland --verify-config --config /etc/greetd/hyprland-greeter.lua` |
+| same file, `GDK_DEBUG=no-portals` | regreet would start xdg-desktop-portal-hyprland, which segfaults when the greeter's Hyprland exits after login (a core dump every boot) | `xdg-desktop-portal-hyprland`, `gtk4` | No `xdg-desktop-portal-hyprland` core dump from user `greeter` after a reboot (`coredumpctl list`). If the portal gets fixed upstream, the line can go. |
 | `system/etc/firefox/policies/policies.json` | PipeWire cameras on (off upstream); default camera size 1280x720 | `firefox` | `about:policies` active; cameras listed in a camera test page |
 | `system/etc/libcamera/ipa/ipu3/{ov5693,ov8865}.yaml` | Higher auto-exposure target; libcamera has no tuning for these sensors | `libcamera` | Files still load (no "not found … falling back to uncalibrated.yaml" in `journalctl --user -u wireplumber`). If upstream ever ships real tuning for these sensors, compare and probably drop ours. |
 | `system/etc/nftables.conf` + `nftables.service.d/override.conf` | Arch's unit lacks RemainAfterExit/reload/stop | `nftables` | `systemctl status nftables`; `sudo nft list ruleset` |
@@ -38,3 +39,4 @@ These survive updates, but an update can make them wrong or unnecessary.
 | What | Note |
 |---|---|
 | Claude Code in `~/.local/bin` | Its own installer, self-updating. Not pacman's business. |
+| `/etc/fstab`: `/boot` with `fmask=0077,dmask=0077` | Not in the repo (disk UUIDs). Set by hand after a fresh install, or bootctl warns that the random-seed file is world-readable. |
