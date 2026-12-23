@@ -7,3 +7,4 @@ waybar.service
 hyprpaper.service
 hypridle.service
 cliphist.service
+backup-home.timer

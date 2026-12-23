@@ -11,3 +11,6 @@ systemd-networkd.socket
 systemd-userdbd.socket
 snapper-cleanup.timer
 nftables.service
+tailscaled.service
+paccache.timer
+btrfs-scrub@-.timer

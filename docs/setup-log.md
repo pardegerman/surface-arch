@@ -12,6 +12,7 @@ regreet (in a minimal Hyprland) → uwsm → Hyprland (Lua config,
 3. **linux-surface kernel**: looked at, skipped (everything works on stock `linux`)
 4. **Protection**: snapper + snap-pac, firewall, this repo ✅
 5. **Look and feel**: GTK/Qt themes, cursor, touch-friendly waybar ✅ (Gruvbox)
+6. **Maintenance and backup**: package cache, btrfs scrub, home backup to the NAS ✅
 
 ## 1. Basics (2026-12-20) ✅
 
@@ -156,6 +157,33 @@ as working, none of them needing their kernel; their Surface Go page says it
   `xwayland.force_zero_scaling` for sharp X11 apps.
 - yay listed in `packages/aur.txt` (it is the AUR package, built with makepkg);
   `-debug` packages filtered out of the list.
+
+## 6. Maintenance and backup (2026-12-23)
+
+- `paccache.timer` (pacman-contrib): weekly, keeps the last 3 versions of
+  each package (the cache was 4.3 GB on a 58 GB eMMC).
+- `btrfs-scrub@-.timer`: monthly checksum check of the whole filesystem
+  (all subvolumes are on it), so a failing eMMC shows up early.
+- No `fstrim.timer`: every btrfs mount already has `discard=async`.
+- Home backup: restic to a rest-server container on the Unraid NAS,
+  append-only (the Surface can't delete backups), pruned on the NAS. The
+  script tries the LAN address, then Tailscale. Hourly timer, backs up when
+  the last success is 20+ h old; notifies on failure or 3 days without a
+  backup. Secrets and NAS addresses in `~/.config/restic/`, not in the repo.
+  Details and restore: `docs/backup.md`. Postflight checks the backup age.
+- Tailscale installed for reaching the NAS when away (outgoing only; the
+  firewall still drops new incoming connections).
+- First backup: 377 MB, 6141 files, 15 s over the LAN; restore test
+  identical; a backup over Tailscale works too.
+- The first container came up without `OPTIONS` (only authentication was
+  on): a test `restic forget` from the Surface deleted a snapshot. Fixed on
+  the NAS; the delete now fails. The test is in `docs/backup.md`.
+- Pruning: monthly User Script on Unraid with its own restic key; it asks
+  Docker where the container's `/data` is (here `/mnt/user/backups`, not the
+  `…/restic` the doc first assumed, so a hard-coded path pointed at an empty
+  folder). First run: forget/prune and `check` clean.
+- 1Password (AUR `1password`, maintained by 1Password, signed tarball) for
+  the restic key and the rest-server login; starts in the tray at login.
 
 ## Updates (2026-12-23)
 

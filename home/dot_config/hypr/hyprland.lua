@@ -84,6 +84,7 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
     hl.exec_cmd("iio-hyprland")                    -- auto-rotate screen + touch (AUR: iio-hyprland-git)
     hl.exec_cmd("wvkbd-mobintl --hidden -L 300")   -- on-screen keyboard, starts hidden (AUR: wvkbd)
+    hl.exec_cmd("1password --silent")              -- password manager, in the tray (AUR: 1password)
 end)
 
 

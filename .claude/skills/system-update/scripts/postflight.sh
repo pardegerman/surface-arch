@@ -50,6 +50,11 @@ for u in $(grep -v '^\s*#' "$repo/system/user-services.txt"); do
     systemctl --user is-active -q "$u" || warn "user service $u not active"
 done
 systemctl is-active -q nftables && ok "nftables active" || warn "nftables not active"
+st="${XDG_STATE_HOME:-$HOME/.local/state}/backup-home/last-success"
+if [[ -e $st ]]; then
+    h=$(( ($(date +%s) - $(stat -c %Y "$st")) / 3600 ))
+    (( h < 72 )) && ok "last home backup ${h} h ago" || warn "last home backup ${h} h ago (docs/backup.md)"
+else warn "no successful home backup yet (docs/backup.md)"; fi
 
 echo "== Desktop workarounds"
 journalctl --user -u hyprpaper --since "$since" --no-pager 2>/dev/null | grep -q 'has no target' \

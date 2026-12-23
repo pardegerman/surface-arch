@@ -61,3 +61,4 @@ touchscreen + pen. Stock `linux` kernel, systemd-boot, btrfs on eMMC
 (`@`, `@home`, `@log`, `@pkg`, `@.snapshots`). iwd + systemd-networkd.
 Login: greetd → regreet in a minimal Hyprland → uwsm-managed Hyprland session.
 Snapshots: snapper + snap-pac (see `docs/recovery.md`).
+Backup: restic to the NAS, LAN or Tailscale (see `docs/backup.md`).

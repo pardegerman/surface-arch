@@ -1,3 +1,4 @@
+1password
 gruvbox-plus-icon-theme
 gruvbox-wallpaper
 iio-hyprland-git

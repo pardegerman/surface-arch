@@ -1,0 +1,23 @@
+# What backup-home.sh leaves out: caches and anything rebuildable.
+# Patterns as in restic's --exclude-file (one per line).
+
+# Caches and trash
+/home/*/.cache
+/home/*/.local/share/Trash
+
+# Claude Code's own binaries (its installer fetches them again)
+/home/*/.local/share/claude/versions
+
+# Local package builds: sources, build trees, built packages (the recipes are
+# in git; everything else comes back with makepkg)
+/home/*/dev/*/pkgbuilds/*/src
+/home/*/dev/*/pkgbuilds/*/pkg
+/home/*/dev/*/pkgbuilds/*/*.pkg.tar.*
+/home/*/dev/*/pkgbuilds/gruvbox-gtk-theme/Gruvbox-GTK-Theme
+/home/*/dev/*/pkgbuilds/libcamera/libcamera
+/home/*/dev/*/pkgbuilds/hyprgrass/hyprgrass
+
+# Usual rebuildable folders in code projects
+node_modules
+__pycache__
+.venv

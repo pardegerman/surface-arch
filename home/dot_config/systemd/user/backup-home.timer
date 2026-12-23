@@ -1,0 +1,10 @@
+[Unit]
+Description=Hourly check whether a home backup is due
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

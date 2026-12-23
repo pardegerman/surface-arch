@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up the home folder to the NAS (restic)
+Documentation=file://%h/dev/surface-arch/docs/backup.md
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/restic/backup-home.sh
+Nice=10
+IOSchedulingClass=idle

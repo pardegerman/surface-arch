@@ -41,6 +41,7 @@ linux
 linux-firmware
 noto-fonts
 noto-fonts-emoji
+pacman-contrib
 pamixer
 pavucontrol
 pipewire
@@ -52,12 +53,14 @@ polkit-gnome
 power-profiles-daemon
 python-gobject
 qt5-wayland
+restic
 rofi
 rsync
 slurp
 snap-pac
 snapper
 swappy
+tailscale
 terminus-font
 thunar
 ttf-fira-code
