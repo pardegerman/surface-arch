@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# After a system update: check that the deviations in docs/deviations.md
+# still hold and the desktop is healthy. Read-only, needs no root.
+#
+# usage: postflight.sh [SINCE] [REPO_DIR]
+#   SINCE: when the update started, for logs and crashes (default "-2h";
+#          anything journalctl --since accepts)
+set -uo pipefail
+
+since=${1:--2h}
+repo=${2:-$(cd "$(dirname "$0")/../../../.." && pwd)}
+bad=0
+ok()   { printf '  ok  %s\n' "$*"; }
+warn() { printf '  !!  %s\n' "$*"; bad=$((bad+1)); }
+info() { printf '  --  %s\n' "$*"; }
+
+echo "== Reboot"
+running=$(uname -r)
+installed=$(pacman -Q linux | awk '{print $2}' | sed 's/\.arch/-arch/')
+if [[ $running == "$installed"* ]]; then ok "running the installed kernel ($running)"
+else warn "kernel updated ($installed) but running $running: reboot when convenient"; fi
+
+echo "== Local packages (pkgbuilds/)"
+for dir in "$repo"/pkgbuilds/*/; do
+    name=$(basename "$dir")
+    want=$(sed -n 's/^pkgver=//p' "$dir/PKGBUILD")-$(sed -n 's/^pkgrel=//p' "$dir/PKGBUILD")
+    have=$(pacman -Q "$name" 2>/dev/null | awk '{print $2}')
+    if [[ -z $have ]]; then warn "$name is not installed"
+    elif [[ $have == "$want" ]]; then ok "$name $have (local build)"
+    else warn "$name is $have, PKGBUILD says $want: replaced by a repo version or not rebuilt? See docs/deviations.md"; fi
+done
+hv=$(pacman -Q hyprland | awk '{print $2}'); pin=$(sed -n 's/^_hyprland=//p' "$repo/pkgbuilds/hyprgrass/PKGBUILD")
+[[ ${hv%%-*} == "$pin" ]] && ok "hyprland $hv matches the hyprgrass pin" || warn "hyprland $hv vs hyprgrass pin $pin"
+
+echo "== Configs still valid"
+Hyprland --verify-config --config ~/.config/hypr/hyprland.lua >/dev/null 2>&1 \
+    && ok "hyprland.lua" || warn "hyprland.lua fails --verify-config"
+Hyprland --verify-config --config /etc/greetd/hyprland-greeter.lua >/dev/null 2>&1 \
+    && ok "greeter hyprland-greeter.lua" || warn "hyprland-greeter.lua fails --verify-config"
+g=$(timeout 5 greetd --config /etc/greetd/config.toml 2>&1)
+[[ $g == *"Permission denied"* ]] && ok "greetd config parses" || warn "greetd config: $(printf '%s' "$g" | tail -1)"
+
+echo "== Services"
+f=$(systemctl --failed --no-legend --plain | awk '{print $1}')
+[[ -z $f ]] && ok "no failed system units" || warn "failed system units: $f"
+f=$(systemctl --user --failed --no-legend --plain | awk '{print $1}')
+[[ -z $f ]] && ok "no failed user units" || warn "failed user units: $f"
+for u in $(grep -v '^\s*#' "$repo/system/user-services.txt"); do
+    [[ $u == *.socket ]] && continue
+    systemctl --user is-active -q "$u" || warn "user service $u not active"
+done
+systemctl is-active -q nftables && ok "nftables active" || warn "nftables not active"
+
+echo "== Desktop workarounds"
+journalctl --user -u hyprpaper --since "$since" --no-pager 2>/dev/null | grep -q 'has no target' \
+    && warn "hyprpaper: 'no target' (config syntax changed again?)" || ok "hyprpaper: no 'no target' since $since"
+[[ -s ~/.local/share/wallpapers/gruvbox-stripes.png ]] && ok "rendered wallpaper present" || warn "rendered wallpaper missing (chezmoi apply)"
+cams=$(wpctl status 2>/dev/null | sed -n '/^Video/,/^Settings/p' | grep -c 'Built-in .* Camera')
+[[ $cams -ge 2 ]] && ok "PipeWire offers both cameras" || warn "PipeWire offers $cams camera(s), expected 2"
+journalctl --user -u wireplumber --since "$since" --no-pager 2>/dev/null | grep -q 'falling back to .*uncalibrated.yaml' \
+    && warn "libcamera ignores /etc/libcamera tuning (uncalibrated fallback)" || ok "libcamera tuning not falling back since $since"
+max=$(pw-dump 2>/dev/null | python3 -c '
+import json,sys
+m=0
+for o in json.load(sys.stdin):
+    p=(o.get("info") or {}).get("props") or {}
+    if p.get("media.class")=="Video/Source":
+        for f in (o["info"].get("params") or {}).get("EnumFormat",[]):
+            m=max(m,f["size"]["width"])
+print(m)' 2>/dev/null)
+[[ ${max:-0} -gt 1280 ]] && ok "cameras offer sizes above 720p (max width $max)" \
+    || warn "cameras capped at width ${max:-?}: full-range libcamera patch gone? See docs/deviations.md"
+
+echo "== Crashes and logs since $since"
+c=$(coredumpctl list --since "$since" --no-legend 2>/dev/null | awk '{print $NF" "$(NF-1)}' | sort -u)
+[[ -z $c ]] && ok "no core dumps" || { warn "core dumps:"; printf '        %s\n' "$c"; }
+e=$(journalctl -b -p err --since "$since" --no-pager -q 2>/dev/null | wc -l)
+info "$e error-level journal lines this boot since $since (journalctl -b -p err)"
+
+echo "== Files"
+pac=$(find /etc -name '*.pacnew' -o -name '*.pacsave' 2>/dev/null)
+[[ -z $pac ]] && ok "no .pacnew/.pacsave" || { warn ".pacnew/.pacsave to merge:"; printf '        %s\n' $pac; }
+drift=0
+while IFS= read -r -d '' src; do
+    d="/${src#"$repo/system/"}"
+    [[ -r $d ]] && ! cmp -s "$src" "$d" && { warn "live $d differs from the repo"; drift=1; }
+done < <(find "$repo/system/etc" -type f -print0)
+[[ $drift == 0 ]] && ok "/etc matches system/etc (readable files)"
+bb=$(stat -c %Y /.bootbackup/vmlinuz-linux 2>/dev/null || stat -c %Y /.bootbackup/initramfs-linux.img 2>/dev/null)
+bk=$(stat -c %Y /boot/vmlinuz-linux 2>/dev/null)
+if [[ -n $bb && -n $bk ]]; then
+    [[ $bb -ge $((bk-120)) ]] && ok "/.bootbackup is current" || warn "/.bootbackup older than /boot (boot backup hook didn't run?)"
+else info "can't compare /boot and /.bootbackup timestamps"; fi
+info "latest snapshots:"; snapper -c root list --columns number,type,date,description 2>/dev/null | tail -2 | sed 's/^/        /'
+
+echo
+[[ $bad == 0 ]] && echo "== All checks passed" || echo "== $bad check(s) need attention"

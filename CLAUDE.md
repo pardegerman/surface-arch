@@ -13,6 +13,11 @@ The complete setup of an Arch Linux + Hyprland install on a Surface Go
 `docs/setup-log.md` is the plan and history: read it first, and add to it
 whenever something changes (what, and why).
 
+`docs/deviations.md` lists everything that departs from plain Arch (local
+packages, config workarounds). Keep it current. For system updates, use the
+`system-update` skill (`.claude/skills/system-update/`): it checks pending
+updates against that list before, and the system's health after.
+
 ## How changes flow
 
 Never leave a change only on the live system: it must land in this repo.

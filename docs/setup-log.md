@@ -157,6 +157,21 @@ as working, none of them needing their kernel; their Surface Go page says it
 - yay listed in `packages/aur.txt` (it is the AUR package, built with makepkg);
   `-debug` packages filtered out of the list.
 
+## Updates (2026-12-23)
+
+- `docs/deviations.md`: one list of everything that departs from plain Arch
+  (local packages, config workarounds), with why, what to watch and what to do.
+- Skill `system-update` (`.claude/skills/system-update/`) for `pacman -Syu`:
+  `scripts/preflight.sh` lists pending repo/AUR updates without root (private
+  copy of the sync databases, like checkupdates) and flags the ones touching
+  a deviation (Hyprland vs the hyprgrass pin, libcamera replacing the local
+  build, watched packages), plus .pacnew files, /etc drift and a pending
+  reboot. `scripts/postflight.sh` checks afterwards: local builds still in
+  place, configs validate, services, wallpaper, cameras (both offered, tuning
+  loaded, sizes above 720p), core dumps, .pacnew, boot backup.
+- pacman's download sandbox (Landlock) can't start inside Claude Code's
+  shell; preflight retries its throwaway sync with `--disable-sandbox`.
+
 ## Sideload audit (2026-12-20)
 
 Nothing outside pacman in /usr, /opt, /usr/local. Unowned files are generated
