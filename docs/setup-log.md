@@ -171,6 +171,12 @@ as working, none of them needing their kernel; their Surface Go page says it
   loaded, sizes above 720p), core dumps, .pacnew, boot backup.
 - pacman's download sandbox (Landlock) can't start inside Claude Code's
   shell; preflight retries its throwaway sync with `--disable-sandbox`.
+- First update with it: 35 packages (kernel 7.3.10, systemd 262.3, Firefox
+  162.0.2). Old .pacnew files settled: kept our `locale.gen` (en_US.UTF-8) and
+  `mkinitcpio.conf` (btrfs module/binary, udev hooks; the new default moves
+  to systemd hooks), took the new `fortran.conf` and tpm2-tss profiles
+  (never edited). `mkinitcpio.conf` and `locale.gen` were only on the live
+  system: now in `system/etc/`.
 
 ## Sideload audit (2026-12-20)
 
