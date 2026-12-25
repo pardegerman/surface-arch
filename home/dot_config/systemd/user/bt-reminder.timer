@@ -1,0 +1,9 @@
+[Unit]
+Description=Check every 10 minutes whether Bluetooth is on but unused
+
+[Timer]
+OnStartupSec=10min
+OnUnitActiveSec=10min
+
+[Install]
+WantedBy=timers.target

@@ -13,7 +13,7 @@ choice=$(printf '%s\n' \
 
 case "$choice" in
     *Lock)      loginctl lock-session ;;
-    *Suspend)   systemctl suspend ;;
+    *Suspend)   systemctl suspend-then-hibernate ;;
     *"Log out") uwsm stop ;;
     *Reboot)    systemctl reboot ;;
     *"Shut down") systemctl poweroff ;;

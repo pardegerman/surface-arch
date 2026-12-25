@@ -58,7 +58,7 @@ Never leave a change only on the live system: it must land in this repo.
 
 Surface Go (1st gen), Pentium 4415Y, 1800×1200 at scale 1.5, Swedish Type Cover,
 touchscreen + pen. Stock `linux` kernel, systemd-boot, btrfs on eMMC
-(`@`, `@home`, `@log`, `@pkg`, `@.snapshots`). iwd + systemd-networkd.
+(`@`, `@home`, `@log`, `@pkg`, `@.snapshots`, `@swap` for the hibernation swapfile). iwd + systemd-networkd.
 Login: greetd → regreet in a minimal Hyprland → uwsm-managed Hyprland session.
 Snapshots: snapper + snap-pac (see `docs/recovery.md`).
 Backup: restic to the NAS, LAN or Tailscale (see `docs/backup.md`).

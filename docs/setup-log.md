@@ -13,6 +13,7 @@ regreet (in a minimal Hyprland) → uwsm → Hyprland (Lua config,
 4. **Protection**: snapper + snap-pac, firewall, this repo ✅
 5. **Look and feel**: GTK/Qt themes, cursor, touch-friendly waybar ✅ (Gruvbox)
 6. **Maintenance and backup**: package cache, btrfs scrub, home backup to the NAS ✅
+7. **Battery and power**: hibernation, lid, sleep mode, power use ✅
 
 ## 1. Basics (2026-12-20) ✅
 
@@ -157,6 +158,56 @@ as working, none of them needing their kernel; their Surface Go page says it
   `xwayland.force_zero_scaling` for sharp X11 apps.
 - yay listed in `packages/aur.txt` (it is the AUR package, built with makepkg);
   `-debug` packages filtered out of the list.
+
+## 7. Battery and power (2026-12-24)
+
+Before: s2idle suspend after 15 min idle and on lid close (~1.5 %/h asleep,
+so a tablet left in a bag was empty after ~2½ days); no hibernation (zram
+only); UPower's critical action fell back to power-off; ~4.9 W idle with
+the screen on.
+
+- **Suspend-then-hibernate** everywhere (lid on battery and charger,
+  hypridle after 15 min, power menu): sleeps, then after 1 h asleep
+  (`systemd/sleep.conf.d/hibernate.conf`) or on low battery writes memory
+  to disk and powers off. `logind.conf.d/lid.conf`.
+- **Swapfile** on its own subvolume, because btrfs can't snapshot a
+  subvolume with an active swapfile (and `@` is snapshotted). By hand:
+  ```sh
+  dev=$(findmnt -no SOURCE / | sed 's/\[.*//'); uuid=$(findmnt -no UUID /)
+  sudo mount -o subvolid=5 "$dev" /mnt && sudo btrfs subvolume create /mnt/@swap && sudo umount /mnt
+  sudo mkdir /swap
+  # fstab: UUID=$uuid /swap btrfs subvol=/@swap,noatime 0 0
+  #        /swap/swapfile none swap defaults,pri=10 0 0
+  sudo mount /swap && sudo btrfs filesystem mkswapfile --size 4g --uuid clear /swap/swapfile && sudo swapon -a
+  ```
+  `pri=10` is below zram's 100: normal swapping stays in RAM.
+- **Resume** needs no kernel parameter: mkinitcpio's `resume` hook (added
+  after `block`) runs systemd-hibernate-resume, which finds the image via
+  the `HibernateLocation` EFI variable systemd writes when hibernating.
+  Tested: 1.4 GB image, windows restored.
+- **UPower** critical action (2 %) is Hibernate (`UPower.conf.d/critical.conf`).
+- **Sleep mode: kept `s2idle`.** Measured 30 min each on battery (charge
+  counter, RTC wake): `s2idle` 30 mA = 0.23 W ≈ 1.0 %/h; `deep` 20 mA =
+  0.15 W ≈ 0.6 %/h. With hibernation after 1 h, the difference is at most
+  ~0.3 % per sleep. `deep` also cuts the Type Cover's power: its backlight
+  (cover firmware, no LED in sysfs) comes back off. Same after hibernate:
+  one press of the backlight key (F1) turns it on again.
+- **Awake power**: ~3.4–3.6 W idle with the screen on (6–7 h from full).
+  `power-saver` vs `balanced` saved ~0.1 W, brightness 20 % vs 70 % ~0.2 W
+  (both within noise). powertop: cores 95–98 % in C10, package 40 % in
+  PC8/PC9, GPU 99.6 % RC6, ASPM L1.2 on Wi-Fi and card reader, Wi-Fi power
+  save on: nothing big left. Applied (`sysctl.d/90-powersave.conf`): NMI
+  watchdog off, dirty write-back every 15 s. Not applied: Type Cover USB
+  autosuspend (drops keystrokes), sensor hub runtime PM (rotation), Wi-Fi
+  runtime PM (ath10k doesn't support it), powertop's EPP/EPB hints (less
+  thrifty; power-profiles-daemon owns them).
+- **Bluetooth** off by default (nothing paired; blueman-tray woke the CPU
+  ~10×/s while it was on). systemd-rfkill keeps the state across boots; the
+  tray turns it on for earbuds. `bt-reminder.timer` (every 10 min, script in
+  `hypr/scripts/bt-reminder.sh`) notifies when it has been on for 30 min with
+  nothing connected, then hourly; tapping turns it off. For that, dunst's
+  left click now runs a notification's default action (`do_action,
+  close_current`); notifications without one still just close.
 
 ## 6. Maintenance and backup (2026-12-23)
 

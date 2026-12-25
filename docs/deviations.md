@@ -40,3 +40,4 @@ These survive updates, but an update can make them wrong or unnecessary.
 |---|---|
 | Claude Code in `~/.local/bin` | Its own installer, self-updating. Not pacman's business. |
 | `/etc/fstab`: `/boot` with `fmask=0077,dmask=0077` | Not in the repo (disk UUIDs). Set by hand after a fresh install, or bootctl warns that the random-seed file is world-readable. |
+| `/etc/fstab`: `@swap` subvolume on `/swap`, `/swap/swapfile` (4 GB, `pri=10`) | Not in the repo (disk UUIDs). For hibernation; created by hand (steps in `docs/setup-log.md`, step 7). Without it, suspend-then-hibernate (lid, idle, power menu) refuses to run. |

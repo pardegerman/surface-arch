@@ -1,0 +1,6 @@
+[Unit]
+Description=Remind to turn off Bluetooth when it's on but unused
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/hypr/scripts/bt-reminder.sh

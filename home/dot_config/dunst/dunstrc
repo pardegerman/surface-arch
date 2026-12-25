@@ -40,7 +40,8 @@
     title = Dunst
     class = Dunst
     # tap to dismiss, long actions via middle click
-    mouse_left_click = close_current
+    # tap: run the notification's default action if it has one, else just close
+    mouse_left_click = do_action, close_current
     mouse_middle_click = do_action, close_current
     mouse_right_click = close_all
 
