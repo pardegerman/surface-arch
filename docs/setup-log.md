@@ -159,6 +159,52 @@ as working, none of them needing their kernel; their Surface Go page says it
 - yay listed in `packages/aur.txt` (it is the AUR package, built with makepkg);
   `-debug` packages filtered out of the list.
 
+## Quiet boot (2026-12-25)
+
+The boot went: Windows logo, red "Secure Boot off" bar, systemd-boot menu,
+three rounds of console text (efifb, then the Intel driver's mode with
+the big console font, then systemd), login screen, text again, desktop.
+
+- **Plymouth** (`plymouth`, extra): hook after `udev` in `mkinitcpio.conf`,
+  `quiet splash` on the boot entry. It also covers hibernate resume.
+- Theme: `bgrt` was tried first: the Surface firmware's BGRT "logo" is its
+  whole 1800x1200 screen, including the red Secure Boot bar, so the bar
+  stayed through the boot. Then `spinner` (black, spinner, Arch logo at
+  the bottom), which looked empty. Now **`surface-stripes`**, a local
+  package (`pkgbuilds/plymouth-theme-surface-stripes`): the desktop
+  wallpaper's Gruvbox stripes and Arch logo, scaled like the wallpaper,
+  on **black** instead of Gruvbox grey, with Plymouth's spinner below.
+  Black because of the black moments around it.
+- The login screen is black too (regreet window, greeter Hyprland's
+  background); the card keeps Gruvbox bg0. Splash, gaps and login screen
+  are all black now, so the hand-overs hardly show.
+- `plymouth-quit.service.d/retain-splash.conf`: the last splash frame
+  stays until the login screen draws (greetd already waits for
+  `plymouth-quit-wait`).
+- No boot menu: `timeout 0` in `loader.conf`; hold **Space** while
+  starting for the menu (fallback entry: no splash, all messages; needed
+  for snapshot rollback, see `docs/recovery.md`).
+- Text between login and desktop: the login Hyprland logged to tty1, and
+  that text stayed visible when it exited; then uwsm printed its start
+  messages. `greetd/greeter.sh` sends the Hyprland log to the journal
+  (`journalctl -t greeter`); `profile.d/uwsm-silent.sh` sets
+  `UWSM_SILENT_START=2` (greetd sources `/etc/profile` for the session).
+- The firmware picture with the red bar flashed before and after the login
+  screen: the kernel's console uses deferred takeover
+  (`FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER=y`) and keeps showing the
+  inherited firmware framebuffer until something is written to the
+  console. Clearing tty1 from `greeter.sh` didn't help: escape codes alone
+  don't count, only printed characters end the takeover, and the picture
+  also came back in the moment after Plymouth quit, before the greeter
+  started. `fbcon=nodefer` on the kernel command line makes the console
+  take over at boot, so every gap is black; `vt.global_cursor_default=0`
+  hides the cursor that then blinked in the corner (text logins have no
+  cursor either; `setterm --cursor on` brings it back there).
+  `greeter.sh` still clears tty1 and hides its cursor.
+- The boot entry and `loader.conf` live in `/boot`: not in the repo, set by
+  hand (`docs/deviations.md`).
+- Left: the red bar itself, which only Secure Boot removes.
+
 ## Type Cover after resume (2026-12-25)
 
 After the sleep/hibernate tests the touchpad felt jumpier and the

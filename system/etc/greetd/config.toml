@@ -11,7 +11,9 @@ vt = 1
 # Graphical login (regreet) in a minimal Hyprland, so the on-screen keyboard works.
 # Keep comments on their own lines: greetd's parser reads a trailing "# ..." as
 # part of the value.
-command = "start-hyprland -- --config /etc/greetd/hyprland-greeter.lua"
+# greeter.sh keeps the login Hyprland's log off the text console, which
+# otherwise shows between login and the desktop.
+command = "sh /etc/greetd/greeter.sh"
 
 # The user to run the command as. The privileges this user must have depends
 # on the greeter. A graphical greeter may for example require the user to be

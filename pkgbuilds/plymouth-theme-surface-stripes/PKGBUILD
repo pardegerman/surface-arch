@@ -1,0 +1,48 @@
+# Local package: boot splash matching the desktop wallpaper.
+#
+# The Gruvbox stripes with the Arch logo (gruvbox-wallpaper, AUR) on black
+# instead of Gruvbox's dark grey, so the black moments around the splash
+# and the login screen blend in. Scaled like the desktop wallpaper: screen
+# height filled, sides cropped. Plymouth's own spinner animation (from its
+# "spinner" theme) and its two-step engine. The wallpaper is recoloured at
+# build time, so no copy of it lives in this repo.
+# After installing or changing: Theme=surface-stripes in
+# /etc/plymouth/plymouthd.conf, then sudo mkinitcpio -P.
+
+pkgname=plymouth-theme-surface-stripes
+pkgver=1
+pkgrel=1
+pkgdesc="Plymouth theme: Gruvbox stripes and Arch logo on black, with a spinner"
+arch=(any)
+license=(GPL-2.0-or-later)
+depends=(plymouth)
+makedepends=(librsvg gruvbox-wallpaper)
+
+_svg=/usr/share/backgrounds/gruvbox/gruvbox-dark-archlinux2-scalable.svg
+_theme=surface-stripes
+# Surface Go screen; the 16:9 SVG is scaled to the full height (1200 px,
+# about 2133 px wide) and centred, as hyprpaper does with the wallpaper
+_w=1800
+_h=1200
+
+build() {
+  sed 's/fill:#282828/fill:#000000/' "$_svg" > stripes-black.svg
+  rsvg-convert -h $_h --page-width $_w --page-height $_h \
+    --left=-166.67 --top=0 -b black stripes-black.svg -o background.png
+}
+
+package() {
+  local dir="$pkgdir/usr/share/plymouth/themes/$_theme"
+  install -d "$dir"
+  # spinner frames, throbber and password-dialog images; not its watermark
+  find /usr/share/plymouth/themes/spinner -name '*.png' ! -name watermark.png \
+    -exec install -m644 -t "$dir" {} +
+  install -m644 background.png "$dir/"
+  # spinner's settings, renamed, pointed here, spinner below the stripes
+  sed -e '/^Name\[/d' \
+      -e 's/^Name=.*/Name=Surface stripes/' \
+      -e 's/^Description=.*/Description=Gruvbox stripes and Arch logo on black, with a spinner/' \
+      -e "s|^ImageDir=.*|ImageDir=/usr/share/plymouth/themes/$_theme|" \
+      -e 's/^VerticalAlignment=.*/VerticalAlignment=.75/' \
+      /usr/share/plymouth/themes/spinner/spinner.plymouth > "$dir/$_theme.plymouth"
+}

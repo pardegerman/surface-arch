@@ -48,6 +48,7 @@ pipewire-alsa
 pipewire-jack
 pipewire-libcamera
 pipewire-pulse
+plymouth
 polkit-gnome
 power-profiles-daemon
 powertop

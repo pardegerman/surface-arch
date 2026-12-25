@@ -4,6 +4,7 @@
    Test without logging out:
      regreet --demo -l /tmp/regreet.log -s system/etc/greetd/regreet.css */
 
+@define-color black  #000000;
 @define-color bg0    #282828;
 @define-color bg1    #3c3836;
 @define-color bg2    #504945;
@@ -12,9 +13,11 @@
 @define-color yellow #d79921;
 @define-color red    #fb4934;
 
+/* black behind the card, like the boot splash and the moments before and
+   after the login screen, so the hand-overs don't flash */
 window,
 window > * {
-    background-color: @bg0;
+    background-color: @black;
     color: @fg0;
 }
 
