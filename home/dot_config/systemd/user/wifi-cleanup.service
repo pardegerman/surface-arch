@@ -3,4 +3,4 @@ Description=Forget Wi-Fi networks unused for 30 days (except kept ones)
 
 [Service]
 Type=oneshot
-ExecStart=%h/.config/hypr/scripts/wifi-popup.py --cleanup
+ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/wifi_iwd.py --cleanup

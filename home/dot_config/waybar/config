@@ -29,8 +29,8 @@
 
     "clock": {
         "format": "{:%H:%M}",
-        "format-alt": "{:%a %-d %b  %H:%M}",
-        "tooltip-format": "<tt><small>{calendar}</small></tt>"
+        "tooltip": false,
+        "on-click": "busctl --user call org.surfacearch.Popups /org/surfacearch/Popups org.surfacearch.Popups Toggle s calendar"
     },
 
     "pulseaudio": {
@@ -38,7 +38,8 @@
         "format-muted": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰝟</span>  muted",
         "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
         "scroll-step": 5,
-        "on-click": "~/.config/hypr/scripts/sound-popup.py",
+        "tooltip": false,
+        "on-click": "busctl --user call org.surfacearch.Popups /org/surfacearch/Popups org.surfacearch.Popups Toggle s sound",
         "on-click-right": "pamixer -t"
     },
 
@@ -47,9 +48,8 @@
         "format-ethernet": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰈀</span>",
         "format-disconnected": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰤮</span>  offline",
         "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
-        "tooltip-format-wifi": "{essid} ({signalStrength}%)",
-        "tooltip-format-ethernet": "{ifname} {ipaddr}/{cidr}",
-        "on-click": "~/.config/hypr/scripts/wifi-popup.py",
+        "tooltip": false,
+        "on-click": "busctl --user call org.surfacearch.Popups /org/surfacearch/Popups org.surfacearch.Popups Toggle s wifi",
         "on-click-right": "kitty -e iwctl"
     },
 
@@ -59,7 +59,8 @@
         "format-charging": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰂄</span>  {capacity}%",
         "format-plugged": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰚥</span>  {capacity}%",
         "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰂂", "󰁹"],
-        "tooltip-format": "{timeTo}"
+        "tooltip": false,
+        "on-click": "busctl --user call org.surfacearch.Popups /org/surfacearch/Popups org.surfacearch.Popups Toggle s battery"
     },
 
     // On-screen keyboard toggle (wvkbd)
@@ -68,6 +69,7 @@
         "return-type": "json",
         "interval": 10800,
         "signal": 8,
+        "tooltip": false,
         "on-click": "kitty --title 'System update' ~/.config/hypr/scripts/update-check.sh"
     },
     "custom/osk": {

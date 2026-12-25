@@ -1,0 +1,6 @@
+# Started on the first tap of a bar icon (busctl call ... Toggle);
+# systemd runs it as quick-popups.service.
+[D-BUS Service]
+Name=org.surfacearch.Popups
+Exec=/bin/false
+SystemdService=quick-popups.service

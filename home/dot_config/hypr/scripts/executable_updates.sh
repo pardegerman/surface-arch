@@ -6,7 +6,7 @@
 #                 hyprland (hyprgrass is pinned to its version) or libcamera
 #                 from the repos (would replace the patched local build)
 #   "reboot"      the installed kernel isn't the running one
-# The tooltip lists the updates; packages from the system-update skill's
+# The tooltip (off in the bar: it sticks on touch) lists the updates; packages from the system-update skill's
 # watch list are marked. Checks without root (checkupdates keeps its own
 # copy of the sync databases). On a failed check, the last result is shown.
 set -uo pipefail

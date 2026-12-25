@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Sound pop-up for the bar's volume icon (GTK3 + layer-shell, rofi look).
 
 Mute button + volume slider, one button per usable output (speakers,
@@ -8,12 +7,9 @@ mixer. Uses pactl (PipeWire's Pulse interface). Frame: popup_common.py.
 import json
 import os
 import subprocess
-import sys
 
-sys.dont_write_bytecode = True          # no __pycache__ next to the scripts
-sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from popup_common import Popup, label, run, styled  # noqa: E402
-from gi.repository import Gtk  # noqa: E402
+from popup_common import Popup, Slider, label, styled
+from gi.repository import GLib, Gtk
 
 
 def sh(*cmd):
@@ -59,7 +55,35 @@ def outputs():
 class SoundPopup(Popup):
     def __init__(self):
         super().__init__("Sound")
+        self.shown = None           # (sink, mute, outputs) the widgets were built for
+        self.pending = False
         self.refresh()
+        # follow changes made elsewhere (volume/mute keys, earbuds connecting)
+        self.sub = subprocess.Popen(["pactl", "subscribe"], stdout=subprocess.PIPE, text=True)
+        GLib.io_add_watch(self.sub.stdout, GLib.PRIORITY_DEFAULT,
+                          GLib.IO_IN | GLib.IO_HUP, self.on_event)
+
+    def on_event(self, src, cond):
+        if cond & GLib.IO_HUP or not self.alive:
+            return False
+        line = src.readline()
+        if ("sink" in line or "server" in line or "source" in line) and not self.pending:
+            self.pending = True                 # one update per burst of events
+            self.every(100, self.sync)
+        return True
+
+    def sync(self):
+        self.pending = False
+        default = sh("pactl", "get-default-sink").strip()
+        sink = next((s for s in pactl_json("sinks") if s["name"] == default), None)
+        if not sink or (default, sink["mute"], outputs()) != self.shown:
+            self.refresh()                      # mute, output or device list changed
+        elif self.vslider.follow(min(percent(sink), 100)):
+            self.pct.set_text(f"{percent(sink)}%")
+        return False
+
+    def cleanup(self):
+        self.sub.terminate()
 
     def refresh(self):
         self.clear()
@@ -70,6 +94,7 @@ class SoundPopup(Popup):
             self.body.show_all()
             return
         muted = sink["mute"]
+        self.shown = (default, muted, outputs())
 
         row = Gtk.Box(spacing=10)
         mute = Gtk.Button()
@@ -77,15 +102,12 @@ class SoundPopup(Popup):
         if muted:
             styled(mute, "muted")
         mute.connect("clicked", self.toggle_mute)
-        scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
-        scale.set_value(min(percent(sink), 100))
-        scale.set_draw_value(False)
+        self.vslider = Slider(0, 100, min(percent(sink), 100), self.set_volume)
         if muted:
-            styled(scale, "muted")
+            styled(self.vslider.scale, "muted")
         self.pct = label(f"{percent(sink)}%", width_chars=4)
-        scale.connect("value-changed", self.set_volume)
         row.pack_start(mute, False, False, 0)
-        row.pack_start(scale, True, True, 0)
+        row.pack_start(self.vslider.scale, True, True, 0)
         row.pack_start(self.pct, False, False, 0)
         self.body.add(row)
 
@@ -128,8 +150,7 @@ class SoundPopup(Popup):
         subprocess.run(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"])
         self.refresh()
 
-    def set_volume(self, scale):
-        v = int(scale.get_value())
+    def set_volume(self, v):
         self.pct.set_text(f"{v}%")
         subprocess.Popen(["pactl", "set-sink-volume", "@DEFAULT_SINK@", f"{v}%"])
 
@@ -146,6 +167,3 @@ class SoundPopup(Popup):
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.quit()
 
-
-if __name__ == "__main__":
-    run("sound-popup", SoundPopup)

@@ -1,5 +1,10 @@
-"""iwd over D-Bus, shared by wifi-popup.py: networks, connecting with a
+"""iwd over D-Bus, used by popup_wifi.py: networks, connecting with a
 password agent, saved networks, captive-portal check and cleanup.
+
+  python3 wifi_iwd.py --cleanup             forget networks unused for 30 days
+                                            (wifi-cleanup.timer)
+  python3 wifi_iwd.py --after-connect NAME  wait for internet, open a
+                                            captive-portal login page
 
 Saved networks marked "Keep" (home, office, hotspot) are never forgotten
 by the cleanup; the list is ~/.config/wifi-menu/keep (one name per line,
@@ -265,3 +270,11 @@ def cleanup():
     if gone:
         notify(f"Forgot {len(gone)} Wi-Fi network(s) unused for {FORGET_DAYS} days",
                ", ".join(gone))
+
+
+if __name__ == "__main__":
+    import sys
+    if "--cleanup" in sys.argv:
+        cleanup()
+    elif "--after-connect" in sys.argv:
+        after_connect(sys.argv[sys.argv.index("--after-connect") + 1])
