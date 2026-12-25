@@ -17,7 +17,7 @@
     // One island on the right instead of a pill per module
     "group/status": {
         "orientation": "horizontal",
-        "modules": ["pulseaudio", "network", "battery", "custom/osk", "tray", "custom/power"]
+        "modules": ["pulseaudio", "network", "battery", "custom/osk", "custom/updates", "tray", "custom/power"]
     },
 
     "hyprland/workspaces": {
@@ -62,6 +62,13 @@
     },
 
     // On-screen keyboard toggle (wvkbd)
+    "custom/updates": {
+        "exec": "~/.config/hypr/scripts/updates.sh",
+        "return-type": "json",
+        "interval": 10800,
+        "signal": 8,
+        "on-click": "kitty --title 'System update' ~/.config/hypr/scripts/update-check.sh"
+    },
     "custom/osk": {
         "format": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰌌</span>",
         "tooltip": false,

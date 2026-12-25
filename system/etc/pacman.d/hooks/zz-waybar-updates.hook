@@ -1,0 +1,13 @@
+# Refresh the waybar update indicator (custom/updates, signal 8) after
+# every package transaction, instead of waiting for its 3-hour interval.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = Refreshing the waybar update indicator...
+When = PostTransaction
+Exec = /bin/sh -c '/usr/bin/pkill -RTMIN+8 -x waybar || true'

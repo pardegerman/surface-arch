@@ -159,6 +159,52 @@ as working, none of them needing their kernel; their Surface Go page says it
 - yay listed in `packages/aur.txt` (it is the AUR package, built with makepkg);
   `-debug` packages filtered out of the list.
 
+## Update indicator (2026-12-25)
+
+- Waybar `custom/updates` (after the keyboard button): hidden when there is
+  nothing to do; icon + count when updates wait; orange when one needs care
+  first (hyprland vs the hyprgrass pin, libcamera replacing the local
+  build); a restart icon when a new kernel is installed but not running.
+  Tooltip lists the updates, marking packages from
+  `.claude/skills/system-update/watched-packages.txt` (now shared with
+  preflight). Click opens a "System update" kitty window
+  (`hypr/scripts/update-check.sh`): preflight, then **What next** with
+  [c] update with Claude (`claude "update the system"` in the repo, which
+  loads the system-update skill), [u] update directly (pacman -Syu, yay
+  -Sua, postflight; hidden when hyprland/libcamera need care first), [q].
+- Checks every 3 h with `checkupdates` (pacman-contrib: own copy of the
+  sync databases, no root) and `yay -Qua`; keeps the last result when
+  offline. `pacman.d/hooks/zz-waybar-updates.hook` refreshes it (signal 8)
+  after every transaction.
+- `~/.bashrc` now in the repo (`home/dot_bashrc`), replacing the ML4W one:
+  that ran fastfetch in every terminal (pushing preflight's output off
+  screen in the indicator's window), aliased a removed ML4W AppImage and
+  printed "Start Hyprland with command Hyprland" on TTYs (greetd starts it).
+  Kept: the prompt and `~/.local/bin` on PATH.
+- First update through the indicator ([c], 12:26): systemd 263, snapper,
+  uwsm and 9 more; all post-reboot checks passed. Found on the way:
+  - `/.bootbackup` is root-only too (rsync copies /boot's 0700 modes), so
+    postflight now checks in pacman.log that the backup hook ran after the
+    last kernel change instead of comparing file times.
+  - No backup for 37 h: the Surface hibernated overnight, and on waking the
+    timer ran before Wi-Fi was back ("NAS not reachable"). backup-home.sh
+    now retries for about a minute before giving up.
+  - `claude --continue` resumes the most recent conversation in the folder,
+    which need not be the update one: use `claude --resume` to pick it.
+- Bluetooth came back on after the reboot: the tray's off only powers the
+  adapter down for the session, and BlueZ's `AutoEnable=true` turns it on
+  at boot. `system/etc/bluetooth/main.conf` now has `AutoEnable=false`.
+- Two 1Password tray icons: its own "Start at login" setting writes
+  `~/.config/autostart/com.onepassword.OnePassword.desktop` (run by uwsm,
+  like blueman's), on top of the `hyprland.lua` line. Dropped the line;
+  the autostart entry is now in the repo (`private_autostart/`).
+- Blue Bluetooth-off tray icon: the tray draws at 20 px × 1.5 = 30 px;
+  Gruvbox-Plus has the grey `blueman-disabled` only at 16–24 px (panel)
+  plus a blue 48 px one (status), and GTK picked the 48. The "on" icon has
+  no 48 px version, so it stayed grey. Override in
+  `~/.local/share/icons/Gruvbox-Plus-Dark/status/48/blueman-disabled.svg`
+  (the theme's grey 24 px design), via chezmoi.
+
 ## 7. Battery and power (2026-12-24)
 
 Before: s2idle suspend after 15 min idle and on lid close (~1.5 %/h asleep,

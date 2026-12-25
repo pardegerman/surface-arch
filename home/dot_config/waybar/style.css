@@ -49,6 +49,7 @@ tooltip label { color: @fg0; }
 #network,
 #battery,
 #custom-osk,
+#custom-updates,
 #tray,
 #custom-power {
     padding: 0 12px;
@@ -102,5 +103,10 @@ tooltip label { color: @fg0; }
 #battery.critical:not(.charging) { color: @red; }
 
 #custom-power { color: @red; }
+
+/* update indicator: hidden when there's nothing to do */
+#custom-updates.updates   { color: @fg0; }
+#custom-updates.attention { color: @orange; }
+#custom-updates.reboot    { color: @yellow; }
 
 #tray > .needs-attention { background-color: @red; border-radius: 8px; }

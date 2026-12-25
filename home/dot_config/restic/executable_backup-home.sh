@@ -31,11 +31,16 @@ source "$conf/env"
 export RESTIC_REST_USERNAME RESTIC_REST_PASSWORD RESTIC_PASSWORD_FILE
 
 # The first address that answers wins: the LAN at home, Tailscale when away.
+# Tries for about a minute: after waking from hibernation the timer fires
+# before Wi-Fi is back.
 pick_repo() {
-    local url
-    for url in "${BACKUP_URL_LAN:-}" "${BACKUP_URL_TAILNET:-}"; do
-        [[ -n $url ]] || continue
-        curl -s -o /dev/null -m 5 "${url#rest:}" && { echo "$url"; return 0; }
+    local url try
+    for try in 1 2 3 4 5 6; do
+        for url in "${BACKUP_URL_LAN:-}" "${BACKUP_URL_TAILNET:-}"; do
+            [[ -n $url ]] || continue
+            curl -s -o /dev/null -m 5 "${url#rest:}" && { echo "$url"; return 0; }
+        done
+        (( try < 6 )) && sleep 10
     done
     return 1
 }

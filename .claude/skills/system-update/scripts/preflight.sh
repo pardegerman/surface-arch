@@ -78,9 +78,7 @@ else
 fi
 
 # packages whose updates can invalidate a config workaround: check after updating
-watch=(hyprpaper hyprgraphics greetd greetd-regreet firefox pipewire wireplumber
-       pipewire-libcamera nftables linux systemd snapper snap-pac gruvbox-wallpaper
-       xdg-desktop-portal-hyprland waybar rofi hyprlock hypridle)
+mapfile -t watch < <(grep -vE '^\s*(#|$)' "$(dirname "$0")/../watched-packages.txt")
 for p in "${watch[@]}"; do
     v=$(new_ver "$p"); [[ -n $v ]] && { flag "$p -> $v: re-check its row in docs/deviations.md after updating."; flags=$((flags+1)); }
 done

@@ -1,0 +1,24 @@
+# Packages whose updates can invalidate a config workaround in
+# docs/deviations.md: check the matching row after they update.
+# Read by scripts/preflight.sh and the waybar update indicator.
+# (hyprland and libcamera have their own, stricter checks.)
+hyprpaper
+hyprgraphics
+greetd
+greetd-regreet
+firefox
+pipewire
+wireplumber
+pipewire-libcamera
+nftables
+linux
+systemd
+snapper
+snap-pac
+gruvbox-wallpaper
+xdg-desktop-portal-hyprland
+waybar
+rofi
+hyprlock
+hypridle
+bluez

@@ -11,6 +11,12 @@ deviations, with why each exists and how to check it, is
 `docs/deviations.md` in the repo: read it at the start of every update, since
 it changes as workarounds come and go.
 
+The waybar update indicator (`home/dot_config/hypr/scripts/executable_updates.sh`)
+shows the same flags in the bar: orange for hyprland/libcamera, a dot in its
+tooltip for packages in `watched-packages.txt` (this skill's folder; preflight
+reads it too). When a new workaround is added to `docs/deviations.md`, add
+its package to that file.
+
 Claude can't use sudo here. Run the read-only checks yourself; give the user
 the exact commands that need root, and verify the result afterwards.
 

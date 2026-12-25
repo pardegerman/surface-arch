@@ -11,7 +11,6 @@ cliphist
 cmake
 dunst
 efibootmgr
-fastfetch
 figlet
 firefox
 git
@@ -51,6 +50,7 @@ pipewire-libcamera
 pipewire-pulse
 polkit-gnome
 power-profiles-daemon
+powertop
 python-gobject
 qt5-wayland
 restic

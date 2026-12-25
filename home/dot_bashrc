@@ -1,0 +1,9 @@
+# ~/.bashrc (managed by chezmoi: edit home/dot_bashrc in ~/dev/surface-arch)
+
+# Not interactive: do nothing
+[[ $- != *i* ]] && return
+
+PS1='[\u@\h \W]\$ '
+
+# Claude Code and other per-user programs
+[[ -d ~/.local/bin ]] && PATH="$HOME/.local/bin:$PATH"

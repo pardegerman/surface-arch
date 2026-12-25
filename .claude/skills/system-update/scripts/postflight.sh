@@ -91,14 +91,15 @@ while IFS= read -r -d '' src; do
     [[ -r $d ]] && ! cmp -s "$src" "$d" && { warn "live $d differs from the repo"; drift=1; }
 done < <(find "$repo/system/etc" -type f -print0)
 [[ $drift == 0 ]] && ok "/etc matches system/etc (readable files)"
-# /boot is root-only (fmask/dmask 0077), so compare the backup with the time
-# the kernel package was installed instead of with /boot itself.
-bb=$(stat -c %Y /.bootbackup/vmlinuz-linux 2>/dev/null || stat -c %Y /.bootbackup/initramfs-linux.img 2>/dev/null)
-kt=$(date -d "$(LC_ALL=C pacman -Qi linux | sed -n 's/^Install Date *: //p')" +%s 2>/dev/null)
-if [[ -n $bb && -n $kt ]]; then
-    [[ $bb -ge $((kt-120)) ]] && ok "/.bootbackup is newer than the installed kernel" \
-        || warn "/.bootbackup is older than the installed kernel (boot backup hook didn't run?)"
-else info "can't compare /.bootbackup with the kernel's install time"; fi
+# /boot and its copy /.bootbackup are root-only (fmask/dmask 0077, and rsync
+# copies the modes), so check pacman's log instead: after the last kernel
+# install/upgrade, the post-transaction backup hook must have run.
+kline=$(grep -nE '\[ALPM\] (upgraded|installed) linux \(' /var/log/pacman.log | tail -1 | cut -d: -f1)
+if [[ -n $kline ]]; then
+    tail -n +"$kline" /var/log/pacman.log | grep -q "running 'zy-boot-backup-post.hook'" \
+        && ok "/boot was copied to /.bootbackup after the last kernel change" \
+        || warn "no /boot backup after the last kernel change (zy-boot-backup-post.hook didn't run?)"
+else info "no kernel install found in pacman.log"; fi
 info "latest snapshots:"; snapper -c root list --columns number,type,date,description 2>/dev/null | tail -2 | sed 's/^/        /'
 
 echo
