@@ -9,3 +9,6 @@ pkgbuilds/*/*
 *.bak
 *.bak-*
 *~
+
+# Python bytecode (from syntax checks)
+__pycache__/

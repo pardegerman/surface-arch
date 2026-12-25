@@ -49,7 +49,8 @@
         "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
         "tooltip-format-wifi": "{essid} ({signalStrength}%)",
         "tooltip-format-ethernet": "{ifname} {ipaddr}/{cidr}",
-        "on-click": "kitty -e iwctl"
+        "on-click": "~/.config/hypr/scripts/wifi-menu.py",
+        "on-click-right": "kitty -e iwctl"
     },
 
     "battery": {

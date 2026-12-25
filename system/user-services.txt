@@ -9,3 +9,4 @@ hypridle.service
 cliphist.service
 backup-home.timer
 bt-reminder.timer
+wifi-cleanup.timer

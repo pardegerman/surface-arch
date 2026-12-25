@@ -159,6 +159,35 @@ as working, none of them needing their kernel; their Surface Go page says it
 - yay listed in `packages/aur.txt` (it is the AUR package, built with makepkg);
   `-debug` packages filtered out of the list.
 
+## Wi-Fi menu (2026-12-25)
+
+Tapping the bar's Wi-Fi icon opened `iwctl` in a terminal. For frequent
+hotel/airport networks it now opens a rofi menu
+(`hypr/scripts/wifi-menu.py`, iwd over D-Bus as iwctl does; the `wheel`
+group may use it). Right-click still opens `iwctl`.
+
+- Networks in range by signal: the 7 strongest (the screen fits ~12
+  touch-sized rows), the rest under "More networks". Tags: connected,
+  saved, open, enterprise.
+- Connect: password prompt in rofi (an iwd agent registered for the
+  attempt; asks again on a wrong password). Hidden networks by name.
+  Enterprise (802.1X) networks need a provisioning file: not handled.
+- Captive portals: after connecting it probes
+  `http://detectportal.firefox.com/success.txt`; a redirect or other answer
+  opens the login page in a new Firefox window. "Open sign-in page" in the
+  connected network's menu reopens it.
+- New networks ask "Join automatically next time?" (iwd's AutoConnect).
+- Saved networks: sorted by last use, per network auto-join on/off, Keep,
+  Forget. `wifi-cleanup.timer` forgets networks unused for 30 days except
+  kept ones (`~/.config/wifi-menu/keep`, names only, not in the repo) and
+  the connected one, with a notification listing them.
+- rofi (all menus): touch drags moved the selection against the finger.
+  rofi 2.1 turns a drag into scroll steps; a negative `touch-scroll-step`
+  is ignored, so `ml-row-up`/`ml-row-down` are swapped in `config.rasi`
+  (the touchpad then scrolls the same way, which suits it too). The
+  `-mesg` line got rofi's default blue-green: `textbox` now uses the
+  theme's grey.
+
 ## Update indicator (2026-12-25)
 
 - Waybar `custom/updates` (after the keyboard button): hidden when there is

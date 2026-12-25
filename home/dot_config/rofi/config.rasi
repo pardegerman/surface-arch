@@ -11,6 +11,11 @@ configuration {
     hover-select:        false;
     me-select-entry:     "";
     me-accept-entry:     "MousePrimary";
+    /* touch drags move the selection with the finger: rofi turns a drag into
+       scroll steps the other way round (a negative touch-scroll-step is
+       ignored), so swap the scroll bindings. The touchpad follows suit. */
+    ml-row-up:           "ScrollDown";
+    ml-row-down:         "ScrollUp";
 }
 
 * {
@@ -114,4 +119,9 @@ message {
     background-color: @bg1;
     border-radius:    8px;
     padding:          10px;
+}
+/* the message line (-mesg) has no colour in rofi's built-in theme rules
+   that this one overrides, so it showed in rofi's default blue-green */
+textbox {
+    text-color: @fg4;
 }
