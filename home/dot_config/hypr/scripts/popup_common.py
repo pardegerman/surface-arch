@@ -27,7 +27,8 @@ window { background: transparent; }
 .error { color: #fb4934; font-size: 13px; }
 button { background: #3c3836; border: none; border-radius: 8px;
          box-shadow: none; padding: 10px 12px; min-height: 28px; }
-button:hover { background: #504945; }
+/* no hover look: on the touchscreen the pointer stays where the last tap
+   was, which made that button look selected */
 button.current { background: #504945; }
 button.current label { color: #d79921; }
 button.on label { color: #d79921; }
@@ -52,6 +53,16 @@ switch slider { background: #ebdbb2; border-radius: 14px; min-width: 28px;
                 min-height: 28px; border: none; box-shadow: none; }
 scrolledwindow, viewport { background: transparent; border: none; }
 button.icon-btn label { font-family: "FiraCode Nerd Font Propo"; font-size: 18px; }
+/* power */
+.busy-overlay { background: rgba(29, 32, 33, 0.85); }
+.busy-card { background: #282828; border: 2px solid #d79921; border-radius: 10px;
+             padding: 24px 32px; }
+.busy-card label { font-size: 17px; }
+.busy-card label.dim { font-size: 13px; }
+button.power { padding: 14px 8px; }
+.icon.big { font-size: 28px; }
+button.power.confirm { background: #cc241d; }
+button.power.confirm label { color: #fbf1c7; }
 /* calendar */
 button.month label { color: #d79921; font-size: 15px; }
 button.nav { padding: 2px 14px; }

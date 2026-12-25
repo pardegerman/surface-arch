@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """The bar's pop-ups (sound, Wi-Fi, Bluetooth, battery,
-calendar) in one resident program.
+calendar, power) in one resident program.
 
 Runs as the user service quick-popups.service, started by D-Bus on the
 first tap (~/.local/share/dbus-1/services/org.surfacearch.Popups.service),
 so later taps open instantly. The bar icons call:
 
   busctl --user call org.surfacearch.Popups /org/surfacearch/Popups \\
-      org.surfacearch.Popups Toggle s sound|wifi|bluetooth|battery|calendar
+      org.surfacearch.Popups Toggle s sound|wifi|bluetooth|battery|calendar|power
 
 Toggle opens that pop-up (closing any other) or closes it if it is open.
 The pop-ups themselves: popup_sound.py, popup_wifi.py, popup_bluetooth.py,
-popup_battery.py, popup_calendar.py;
+popup_battery.py, popup_calendar.py, popup_power.py;
 their shared frame and style: popup_common.py.
 """
 import os
@@ -42,6 +42,8 @@ def make(name):
         from popup_battery import BatteryPopup as P
     elif name == "bluetooth":
         from popup_bluetooth import BluetoothPopup as P
+    elif name == "power":
+        from popup_power import PowerPopup as P
     elif name == "calendar":
         from popup_calendar import CalendarPopup as P
     else:

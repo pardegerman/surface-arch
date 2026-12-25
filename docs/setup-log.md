@@ -159,7 +159,7 @@ as working, none of them needing their kernel; their Surface Go page says it
 - yay listed in `packages/aur.txt` (it is the AUR package, built with makepkg);
   `-debug` packages filtered out of the list.
 
-## Bar pop-ups: sound, Wi-Fi, Bluetooth, battery, calendar (2026-12-25)
+## Bar pop-ups: sound, Wi-Fi, Bluetooth, battery, calendar, power (2026-12-25)
 
 The rofi menus for Wi-Fi (below) and a first sound menu felt clumsy on the
 touchscreen: lists of rows with sub-menus, no sliders or switches.
@@ -174,7 +174,7 @@ focus, or on a second tap of its icon.
   `quick-popups.service`. It is not enabled: D-Bus starts it on the first
   tap (`~/.local/share/dbus-1/services/org.surfacearch.Popups.service`).
   The icons call `busctl --user call org.surfacearch.Popups
-  /org/surfacearch/Popups org.surfacearch.Popups Toggle s sound|wifi|bluetooth|battery|calendar`.
+  /org/surfacearch/Popups org.surfacearch.Popups Toggle s sound|wifi|bluetooth|battery|calendar|power`.
   Starting Python + GTK took ~0.5 s per tap as separate programs; now only
   the first tap after login waits (~0.9 s), later ones answer in ~20 ms.
   Cost: ~75 MB resident. After changing the pop-up code:
@@ -224,6 +224,30 @@ focus, or on a second tap of its icon.
   forget button. "Add a device…": 20 s search, named devices by signal;
   tapping one pairs (a NoInputNoOutput agent only for that attempt, the
   "just works" pairing earbuds use), trusts and connects it.
+- **Power** (`popup_power.py`, the bar's power button; replaces the rofi
+  `power-menu.sh`): six big buttons. Lock, Sleep (suspend-then-hibernate)
+  and Hibernate (new) act at once. Log out (`uwsm stop`), Restart and
+  Shut down turn red with "Tap again" and act only on a second tap within
+  3 s, so a stray touch can't close everything. Sleep and Hibernate lock
+  first and wait 1.5 s before sleeping, so the lock screen is fully drawn
+  (the machine freezes as soon as the session is locked, and the frame on
+  screen stays while the image is written). Hibernate also writes
+  "Hibernating… saving your session" to `$XDG_RUNTIME_DIR/lock-status`,
+  shown by a hyprlock label and removed by hypridle's `after_sleep_cmd`.
+  With the Type Cover off (no lock screen) a full-screen "Hibernating…"
+  is shown instead, closing on logind's wake-up signal. The buttons take
+  no keyboard focus, so Enter can't trigger one.
+- No hover highlight on pop-up buttons: on the touchscreen the pointer
+  stays where the last tap was, so that button looked selected.
+- Hyprland's built-in anime/logo wallpaper flashed on restart/shutdown
+  (hyprpaper stops before Hyprland): `force_default_wallpaper = 0`,
+  `disable_hyprland_logo = true`, background Gruvbox bg0.
+- Waking from sleep showed the session for a moment before the lock
+  screen: the machine slept before hyprlock had drawn. hypridle now holds
+  sleep until the session is locked (`inhibit_sleep = 3`; its auto mode
+  only detects a bare `hyprlock` lock_cmd, ours is `lock-if-cover.sh`),
+  and hyprlock's fade-in is off. With the Type Cover off nothing locks, so
+  sleep waits logind's 5 s maximum delay.
 - **Calendar** (`popup_calendar.py`, tapping the clock; replaces the
   calendar tooltip): month grid with ISO week numbers, Monday first, today
   in yellow, weekends dimmer; ‹ › change month, tapping the month name goes

@@ -95,6 +95,6 @@
     "custom/power": {
         "format": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰐥</span>",
         "tooltip": false,
-        "on-click": "~/.config/hypr/scripts/power-menu.sh"
+        "on-click": "busctl --user call org.surfacearch.Popups /org/surfacearch/Popups org.surfacearch.Popups Toggle s power"
     }
 }

@@ -1,5 +1,5 @@
 [Unit]
-Description=Bar pop-ups (sound, Wi-Fi, Bluetooth, battery, calendar)
+Description=Bar pop-ups (sound, Wi-Fi, Bluetooth, battery, calendar, power)
 Documentation=file://%h/.config/hypr/scripts/popups.py
 PartOf=graphical-session.target
 After=graphical-session.target
