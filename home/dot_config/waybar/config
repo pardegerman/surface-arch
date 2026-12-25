@@ -17,7 +17,7 @@
     // One island on the right instead of a pill per module
     "group/status": {
         "orientation": "horizontal",
-        "modules": ["pulseaudio", "network", "battery", "custom/osk", "custom/updates", "tray", "custom/power"]
+        "modules": ["pulseaudio", "network", "bluetooth", "battery", "custom/osk", "custom/updates", "tray", "custom/power"]
     },
 
     "hyprland/workspaces": {
@@ -71,6 +71,15 @@
         "signal": 8,
         "tooltip": false,
         "on-click": "kitty --title 'System update' ~/.config/hypr/scripts/update-check.sh"
+    },
+    "bluetooth": {
+        "format": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰂯</span>",
+        "format-off": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰂲</span>",
+        "format-disabled": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰂲</span>",
+        "format-connected": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰂱</span>",
+        "format-connected-battery": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰂱</span>  {device_battery_percentage}%",
+        "tooltip": false,
+        "on-click": "busctl --user call org.surfacearch.Popups /org/surfacearch/Popups org.surfacearch.Popups Toggle s bluetooth"
     },
     "custom/osk": {
         "format": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰌌</span>",

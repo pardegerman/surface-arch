@@ -159,7 +159,7 @@ as working, none of them needing their kernel; their Surface Go page says it
 - yay listed in `packages/aur.txt` (it is the AUR package, built with makepkg);
   `-debug` packages filtered out of the list.
 
-## Bar pop-ups: sound, Wi-Fi, battery, calendar (2026-12-25)
+## Bar pop-ups: sound, Wi-Fi, Bluetooth, battery, calendar (2026-12-25)
 
 The rofi menus for Wi-Fi (below) and a first sound menu felt clumsy on the
 touchscreen: lists of rows with sub-menus, no sliders or switches.
@@ -174,7 +174,7 @@ focus, or on a second tap of its icon.
   `quick-popups.service`. It is not enabled: D-Bus starts it on the first
   tap (`~/.local/share/dbus-1/services/org.surfacearch.Popups.service`).
   The icons call `busctl --user call org.surfacearch.Popups
-  /org/surfacearch/Popups org.surfacearch.Popups Toggle s sound|wifi|battery|calendar`.
+  /org/surfacearch/Popups org.surfacearch.Popups Toggle s sound|wifi|bluetooth|battery|calendar`.
   Starting Python + GTK took ~0.5 s per tap as separate programs; now only
   the first tap after login waits (~0.9 s), later ones answer in ~20 ms.
   Cost: ~75 MB resident. After changing the pop-up code:
@@ -213,6 +213,17 @@ focus, or on a second tap of its icon.
   so it never goes black), until now only reachable by keyboard keys; power
   mode buttons Saver / Balanced / Fast (power-profiles-daemon, which
   remembers the choice across reboots).
+- **Bluetooth** (`popup_bluetooth.py`, BlueZ over D-Bus): waybar's own
+  `bluetooth` module after Wi-Fi (grey when off, battery % when earbuds
+  report it) replaces blueman's tray icon; the applet is hidden by a
+  `~/.config/autostart/blueman.desktop` with `Hidden=true` (blueman stays
+  installed). The switch lifts or sets the rfkill block and powers the
+  adapter, as blueman did (logind gives the user `/dev/rfkill`); the
+  boot default stays off (`AutoEnable=false`) and the reminder is
+  unchanged. "My devices": tap to connect/disconnect, battery level, a
+  forget button. "Add a device…": 20 s search, named devices by signal;
+  tapping one pairs (a NoInputNoOutput agent only for that attempt, the
+  "just works" pairing earbuds use), trusts and connects it.
 - **Calendar** (`popup_calendar.py`, tapping the clock; replaces the
   calendar tooltip): month grid with ISO week numbers, Monday first, today
   in yellow, weekends dimmer; ‹ › change month, tapping the month name goes

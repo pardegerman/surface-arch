@@ -51,6 +51,7 @@ switch image { color: transparent; }
 switch slider { background: #ebdbb2; border-radius: 14px; min-width: 28px;
                 min-height: 28px; border: none; box-shadow: none; }
 scrolledwindow, viewport { background: transparent; border: none; }
+button.icon-btn label { font-family: "FiraCode Nerd Font Propo"; font-size: 18px; }
 /* calendar */
 button.month label { color: #d79921; font-size: 15px; }
 button.nav { padding: 2px 14px; }

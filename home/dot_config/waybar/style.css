@@ -47,6 +47,7 @@ tooltip label { color: @fg0; }
 /* modules inside the status island: no background, finger-sized hit area */
 #pulseaudio,
 #network,
+#bluetooth,
 #battery,
 #custom-osk,
 #custom-updates,
@@ -96,6 +97,8 @@ tooltip label { color: @fg0; }
 
 #pulseaudio.muted   { color: @fg4; }
 #network.disconnected { color: @red; }
+#bluetooth.off,
+#bluetooth.disabled  { color: @fg4; }
 
 #battery.charging,
 #battery.plugged    { color: @green; }
