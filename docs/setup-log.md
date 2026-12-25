@@ -159,6 +159,35 @@ as working, none of them needing their kernel; their Surface Go page says it
 - yay listed in `packages/aur.txt` (it is the AUR package, built with makepkg);
   `-debug` packages filtered out of the list.
 
+## Sound and Wi-Fi pop-ups (2026-12-25)
+
+The rofi menus for Wi-Fi (below) and a first sound menu felt clumsy on the
+touchscreen: lists of rows with sub-menus, no sliders or switches.
+Ready-made apps (pwvucontrol, iwgtk, swaync's panel) were too busy for the
+small screen or off-theme. Both bar icons now open a small pop-up of our
+own: GTK3 + gtk-layer-shell (already installed for waybar), centred, in
+the rofi menus' look (dark card, 2px yellow border, title bar). Each
+closes on Escape, when another window takes focus, or on a second tap of
+its icon. `popup_common.py` holds the shared frame and style.
+
+- **Sound** (`hypr/scripts/sound-popup.py`, pactl): mute button + volume
+  slider + percentage, one button per usable output (speakers, headphones
+  when plugged in, Bluetooth earbuds when connected; switching also moves
+  what's playing), microphone switch, "Sound settings…" (pavucontrol).
+  Right-click on the icon still toggles mute, scrolling changes volume.
+- **Wi-Fi** (`hypr/scripts/wifi-popup.py`, replaces `wifi-menu.py`; the
+  iwd D-Bus code moved to `wifi_iwd.py` unchanged in behaviour): on/off
+  switch in the title bar, networks in range as rows (six visible, the
+  rest scroll; tags connected/saved/open/enterprise). Tapping a network
+  that needs a password opens a password field in place, with the
+  on-screen keyboard when the Type Cover is off. The connected network
+  has Sign-in page / Disconnect / Forget. A new network asks "Join
+  automatically next time?" inside the pop-up. "Saved networks…" shows
+  each with Auto-join / Keep / Forget. The captive-portal check runs
+  detached after connecting (notification, login page in Firefox), and
+  `wifi-cleanup.timer` now calls `wifi-popup.py --cleanup`. Hidden
+  networks are no longer offered (rare; `iwctl` on right-click does it).
+
 ## Wi-Fi menu (2026-12-25)
 
 Tapping the bar's Wi-Fi icon opened `iwctl` in a terminal. For frequent
