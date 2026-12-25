@@ -159,6 +159,23 @@ as working, none of them needing their kernel; their Surface Go page says it
 - yay listed in `packages/aur.txt` (it is the AUR package, built with makepkg);
   `-debug` packages filtered out of the list.
 
+## Type Cover after resume (2026-12-25)
+
+After the sleep/hibernate tests the touchpad felt jumpier and the
+three-finger tap (middle click, paste) stopped working. Not a setting: the
+kernel log had `hid-multitouch 0003:045E:096F…: usb_submit_urb(ctrl)
+failed: -1` at those wake-ups (2 of 7). On resume the driver must switch
+the cover back to precision touchpad mode; when that control transfer
+fails, the cover stays in its basic mouse mode. Re-attaching the cover
+fixes it.
+
+First try: re-authorizing the cover's USB device after resume (a software
+re-plug). The devices came back, but the touchpad sent nothing until the
+cover was physically re-attached. Restarting only the touchpad driver
+(`hid-multitouch` unbind/bind) did revive it, so
+`typecover-resume.service` (system, in `services.txt`) does that after
+every resume. The keyboard isn't touched.
+
 ## Bar pop-ups: sound, Wi-Fi, Bluetooth, battery, calendar, power (2026-12-25)
 
 The rofi menus for Wi-Fi (below) and a first sound menu felt clumsy on the

@@ -14,3 +14,4 @@ nftables.service
 tailscaled.service
 paccache.timer
 btrfs-scrub@-.timer
+typecover-resume.service

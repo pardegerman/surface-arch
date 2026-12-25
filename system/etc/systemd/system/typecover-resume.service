@@ -1,0 +1,16 @@
+# The Type Cover sometimes comes back from sleep/hibernate in its basic
+# mouse mode (kernel: "hid-multitouch ...: usb_submit_urb(ctrl) failed"):
+# jumpy pointer, no multi-finger taps (no three-finger paste). Restarting
+# the touchpad's driver switches it back to precision mode, so this does
+# that after every resume. Only the touchpad part (hid-multitouch) is
+# restarted; re-authorizing the whole USB device left the touchpad dead.
+[Unit]
+Description=Restart the Type Cover touchpad driver after resume (precision mode)
+After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'sleep 1; for d in /sys/bus/hid/drivers/hid-multitouch/0003:045E:096F.*; do [ -e "$$d" ] || continue; id=$${d##*/}; echo "$$id" > /sys/bus/hid/drivers/hid-multitouch/unbind; sleep 1; echo "$$id" > /sys/bus/hid/drivers/hid-multitouch/bind; done'
+
+[Install]
+WantedBy=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
