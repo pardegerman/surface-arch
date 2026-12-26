@@ -247,6 +247,16 @@ near 'on'`), so the screen was never switched off when idle. Now
 `hyprctl dispatch 'hl.dsp.dpms({action = "off"})'`, as in Hyprland's own
 example hypridle.conf.
 
+## NAS shares (2026-12-26)
+
+Shares of the Unraid NAS as folders under `/mnt/nas`, set up by
+`scripts/nas-shares.sh` (see `docs/nas.md`). systemd automounts over SMB
+rather than browsing in Thunar (gvfs): they work in every program, and need
+no keyring for the password. By the Tailscale name, so one address works
+everywhere; SMB only answered on the home network, which is a setting on the
+NAS. Soft mounts that disconnect when idle, so a NAS out of reach doesn't
+hang programs or keep the Surface from sleeping.
+
 ## Bar pop-ups: sound, Wi-Fi, Bluetooth, battery, calendar, power, updates (2026-12-25)
 
 The rofi menus for Wi-Fi (below) and a first sound menu felt clumsy on the

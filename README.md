@@ -16,6 +16,7 @@ system configuration and dotfiles, so the machine can be rebuilt from scratch.
 | `install.sh` | Bootstrap a fresh install from all of the above |
 | `scripts/save-packages.sh` | Refresh the package lists from the running system |
 | `docs/setup-log.md` | What has been done, why, and what's next |
+| `docs/nas.md` | Shares of the NAS under `/mnt/nas` (`scripts/nas-shares.sh`) |
 | `docs/recovery.md` | Snapshots, rollback, recovering an unbootable system |
 | `CLAUDE.md` | How to work in this repo (read by Claude Code; useful for humans too) |
 
