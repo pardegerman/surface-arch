@@ -16,6 +16,7 @@ figlet
 firefox
 git
 github-cli
+graphviz
 greetd
 greetd-regreet
 greetd-tuigreet
@@ -52,6 +53,7 @@ pipewire-libcamera
 pipewire-pulse
 plymouth
 polkit-gnome
+poppler
 power-profiles-daemon
 powertop
 python-gobject
@@ -73,6 +75,7 @@ ttf-firacode-nerd
 udisks2
 unzip
 usbutils
+uv
 uwsm
 vim
 waybar
