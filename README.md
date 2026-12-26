@@ -76,3 +76,8 @@ System files: edit under `system/etc/`, then `system/apply.sh`.
 | Package | Why local |
 |---|---|
 | `hyprgrass` | Touchscreen gestures. Plugins must match the exact Hyprland version; the AUR package pulls in `hyprland-git`. Pinned to Hyprland 0.57.2: see the PKGBUILD header for how to rebuild after a Hyprland update. |
+
+## License
+
+[MIT](LICENSE), except the patches in `pkgbuilds/libcamera/`, which follow
+libcamera's own license.
