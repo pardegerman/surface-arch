@@ -220,7 +220,23 @@ re-plug). The devices came back, but the touchpad sent nothing until the
 cover was physically re-attached. Restarting only the touchpad driver
 (`hid-multitouch` unbind/bind) did revive it, so
 `typecover-resume.service` (system, in `services.txt`) does that after
-every resume. The keyboard isn't touched.
+every resume.
+
+Next day (2026-12-26): after a long suspend-then-hibernate the keyboard
+gave no keys at the lock screen (a close-and-open sleep cycle fixed it).
+Entering hibernate, the cover's touchpad interface failed to suspend
+(`usbhid 1-7:1.3: suspend error -5`); on resume the USB controller had
+lost power and reset the cover, and the keyboard interface stayed silent
+while only the touchpad got restarted. The service now restarts `usbhid`
+on every cover interface (1-7:1.0 to 1.3: keyboard, media keys,
+touchpad), tested by hand first: all came back, touchpad in precision
+mode.
+
+Same day: hypridle's `hyprctl dispatch dpms on/off` had never worked
+with the Lua config (Hyprland reads the argument as Lua: `')' expected
+near 'on'`), so the screen was never switched off when idle. Now
+`hyprctl dispatch 'hl.dsp.dpms({action = "off"})'`, as in Hyprland's own
+example hypridle.conf.
 
 ## Bar pop-ups: sound, Wi-Fi, Bluetooth, battery, calendar, power (2026-12-25)
 
