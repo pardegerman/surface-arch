@@ -1,0 +1,132 @@
+/* Gruvbox, as in rofi/config.rasi. Scoped to our windows. */
+.quick-popup { background: transparent; }
+.quick-popup * {
+  font-family: "Fira Sans", "FiraCode Nerd Font Propo", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ebdbb2;
+}
+.quick-popup .card {
+  background: #282828;
+  border: 2px solid #d79921;
+  border-radius: 10px;
+  box-shadow: none;
+  padding: 12px;
+}
+.quick-popup .titlebar {
+  background: #3c3836;
+  border-radius: 8px;
+  padding: 6px 12px;
+  min-height: 34px;
+}
+.quick-popup .titlebar > label { color: #d79921; }
+.quick-popup .icon { font-family: "FiraCode Nerd Font Propo"; font-size: 22px; }
+.quick-popup .dim { color: #a89984; font-size: 13px; }
+
+/* No hover look: on the touchscreen the pointer stays where the last tap
+   was, which made that button look selected. */
+.quick-popup button {
+  background: #3c3836;
+  border: none;
+  border-radius: 8px;
+  box-shadow: none;
+  padding: 10px 12px;
+  min-height: 28px;
+}
+.quick-popup button.current { background: #504945; }
+.quick-popup button.current label { color: #d79921; }
+
+.quick-popup scale trough {
+  background: #504945;
+  border: none;
+  border-radius: 6px;
+  min-height: 12px;
+}
+.quick-popup scale highlight { background: #d79921; border: none; border-radius: 6px; min-height: 12px; }
+.quick-popup scale slider {
+  background: #ebdbb2;
+  border: none;
+  border-radius: 14px;
+  box-shadow: none;
+  min-width: 28px;
+  min-height: 28px;
+  margin: -8px;
+}
+
+.quick-popup .status { color: #a89984; font-size: 13px; }
+.quick-popup .error { color: #fb4934; font-size: 13px; }
+.quick-popup button.on label { color: #d79921; }
+.quick-popup button.flat { background: transparent; padding: 6px 8px; min-height: 0; }
+.quick-popup button.flat label { color: #a89984; font-size: 13px; }
+.quick-popup button.small { padding: 6px 10px; min-height: 0; }
+.quick-popup button.small label { font-size: 13px; }
+.quick-popup button.muted label, .quick-popup button.danger label { color: #fb4934; }
+.quick-popup button.network { padding: 8px 12px; }
+.quick-popup button.icon-button label { font-family: "FiraCode Nerd Font Propo"; font-size: 18px; }
+.quick-popup button.confirm { background: #cc241d; }
+.quick-popup button.confirm label { color: #fbf1c7; }
+
+.quick-popup entry {
+  background: #3c3836;
+  border: 1px solid #504945;
+  border-radius: 8px;
+  box-shadow: none;
+  outline: none;
+  padding: 8px 12px;
+  min-height: 28px;
+  caret-color: #d79921;
+}
+.quick-popup entry:focus-within { border-color: #d79921; }
+
+.quick-popup scale.muted highlight { background: #665c54; }
+.quick-popup switch {
+  background: #504945;
+  border: none;
+  border-radius: 16px;
+  padding: 0;
+  min-height: 28px;
+}
+.quick-popup switch:checked { background: #d79921; }
+.quick-popup switch image { color: transparent; }
+.quick-popup switch slider {
+  background: #ebdbb2;
+  border: none;
+  border-radius: 14px;
+  box-shadow: none;
+  min-width: 28px;
+  min-height: 28px;
+}
+.quick-popup flowboxchild { padding: 0; background: transparent; }
+
+/* power */
+.quick-popup button.power { padding: 14px 8px; }
+.quick-popup .icon.big { font-size: 28px; }
+.quick-popup.busy { background: #1d2021; }
+.quick-popup .busy-card {
+  background: #282828;
+  border: 2px solid #d79921;
+  border-radius: 10px;
+  padding: 24px 32px;
+}
+.quick-popup .busy-title { font-size: 17px; }
+
+/* updates */
+.quick-popup .warn-box {
+  background: #3c3836;
+  border-left: 3px solid #fe8019;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.quick-popup .warn { font-size: 13px; }
+.quick-popup .care { color: #fe8019; }
+.quick-popup .watched { color: #d79921; }
+
+/* calendar */
+.quick-popup button.month label { color: #d79921; font-size: 15px; }
+.quick-popup button.nav { padding: 2px 14px; }
+.quick-popup button.nav label { color: #d79921; font-size: 20px; }
+.quick-popup .day { border-radius: 8px; }
+.quick-popup .day.today { background: #d79921; color: #282828; }
+.quick-popup .day.weekend { color: #a89984; }
+.quick-popup .day.other { color: #665c54; }
+.quick-popup .weekno { color: #7c6f64; font-size: 12px; }

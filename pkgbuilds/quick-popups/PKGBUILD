@@ -1,0 +1,43 @@
+# Local package: the bar's pop-ups, rewritten from Python/GTK3 to Rust/GTK4.
+#
+# The source is in app/ (makepkg uses src/ for itself). The first build
+# compiles the GTK bindings too and takes several minutes on the Surface Go.
+# Started by quick-popups.service (home/dot_config/systemd/user/).
+
+pkgname=quick-popups
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Touch-friendly pop-ups for the bar, in one resident program"
+arch=(x86_64)
+license=(MIT)
+depends=(cairo glib2 glibc graphene gtk4 gtk4-layer-shell libgcc)
+makedepends=(rust)
+optdepends=('bluez: Bluetooth pop-up'
+            'curl: login pages of public Wi-Fi'
+            'grim: blurred desktop while hibernating'
+            'iwd: Wi-Fi pop-up'
+            'libnotify: Wi-Fi notifications'
+            'libpulse: sound pop-up (pactl)'
+            'pavucontrol: "Sound settings…"'
+            'power-profiles-daemon: power mode buttons'
+            'upower: battery pop-up')
+options=(!debug)
+
+prepare() {
+  cd "$startdir/app"
+  cargo fetch --locked --target "$CARCH-unknown-linux-gnu"
+}
+
+build() {
+  cd "$startdir/app"
+  CARGO_TARGET_DIR="$srcdir/target" cargo build --frozen --release
+}
+
+check() {
+  cd "$startdir/app"
+  CARGO_TARGET_DIR="$srcdir/target" cargo test --frozen --release
+}
+
+package() {
+  install -Dm755 "$srcdir/target/release/$pkgname" -t "$pkgdir/usr/bin/"
+}

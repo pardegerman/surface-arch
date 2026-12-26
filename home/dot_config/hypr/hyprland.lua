@@ -471,6 +471,13 @@ hl.window_rule({
 -- })
 -- overlayLayerRule:set_enabled(false)
 
+-- The hibernation message (quick-popups) stays over the lock screen
+hl.layer_rule({
+    name  = "busy-above-lock",
+    match = { namespace = "^quick-popup-busy$" },
+    above_lock = 1,
+})
+
 -- Hyprland-run windowrule
 hl.window_rule({
     name  = "move-hyprland-run",

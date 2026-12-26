@@ -1,12 +1,12 @@
 [Unit]
 Description=Bar pop-ups (sound, Wi-Fi, Bluetooth, battery, calendar, power, updates)
-Documentation=file://%h/.config/hypr/scripts/popups.py
+Documentation=file://%h/dev/surface-arch/docs/setup-log.md
 PartOf=graphical-session.target
 After=graphical-session.target
 
 [Service]
 Type=dbus
 BusName=org.surfacearch.Popups
-ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/popups.py
+ExecStart=/usr/bin/quick-popups
 Restart=on-failure
 RestartSec=1

@@ -4,6 +4,9 @@ pkgbuilds/*/*
 !pkgbuilds/*/.SRCINFO
 !pkgbuilds/*/*.install
 !pkgbuilds/*/*.patch
+# our own source code (makepkg claims the name src/)
+!pkgbuilds/*/app/
+pkgbuilds/*/app/target/
 
 # editor / backup leftovers
 *.bak

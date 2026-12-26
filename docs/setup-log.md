@@ -358,6 +358,47 @@ focus, or on a second tap of its icon.
   in yellow, weekends dimmer; ‹ › change month, tapping the month name goes
   back to today; "Today: weekday date, week N" below.
 
+### Rust version, trial (2026-12-26)
+
+The pop-ups rewritten in Rust + GTK4 (the Rust bindings for GTK3 are no
+longer maintained): `pkgbuilds/quick-popups`, source in its `app/`, one file
+per pop-up. Behind the bar since 2026-12-26. The Python files stay in
+`hypr/scripts/` for a while as a fallback; to go back, restore `ExecStart`
+in `quick-popups.service` and `wifi-cleanup.service`:
+`/usr/bin/python3 %h/.config/hypr/scripts/popups.py`, and `wifi_iwd.py
+--cleanup` in the same folder. After changing the Rust code: `makepkg -fsi`,
+then `systemctl --user restart quick-popups`.
+
+- Same look, and the same D-Bus interface, so waybar needs no change. To try
+  a new version next to the installed one: `quick-popups --bus-name
+  org.surfacearch.PopupsTrial`, then `busctl --user call
+  org.surfacearch.PopupsTrial /org/surfacearch/Popups
+  org.surfacearch.Popups Toggle s battery`.
+- Opens faster where Python waited for other programs one by one: battery
+  0.6 → ~0.15 s (`powerprofilesctl` is itself a Python script; now D-Bus),
+  sound 0.85 → ~0.3 s (pactl calls run at the same time), Wi-Fi 0.65 →
+  ~0.25 s (iwd's whole state in one call). The others were fast already.
+- Apps opened from a pop-up (mixer, terminal, browser) get their own systemd
+  scope, so restarting the service no longer closes them.
+- `quick-popups wifi-cleanup` replaces `wifi_iwd.py --cleanup`. It stops if
+  the keep list can't be read, rather than forgetting kept networks. The
+  internet check after connecting runs inside the program, with curl.
+- **Hibernating** (0.3.0): the message now stands over a blurred, darkened
+  picture of the desktop (`busy.rs`: a small `grim` screenshot, blurred in
+  the program), with or without the Type Cover. It used to be a line on the
+  lock screen, which then showed both while saving and on waking. The
+  session still locks before sleeping, underneath: a layer rule in
+  `hyprland.lua` (`above_lock`) keeps the message on top, and on waking it
+  goes away and leaves the plain lock screen. `lock-status`, its label in
+  `hyprlock.conf` and the clean-up in `hypridle.conf` are gone.
+  The saved picture of the screen includes the message, so it is back for a
+  moment on waking: it reads "Saving or restoring your session", true both
+  times, and 0.3.1 removes it as soon as the clock has jumped (logind's
+  signal came 1.8 s later).
+- GTK draws on the CPU (`GSK_RENDERER=cairo`, set by the program unless
+  already set): with GTK4's default renderer the first pop-up took ~1 s and
+  memory was twice as high (135 against 65 MB resident).
+
 ## Wi-Fi menu (2026-12-25)
 
 Tapping the bar's Wi-Fi icon opened `iwctl` in a terminal. For frequent
