@@ -232,6 +232,15 @@ on every cover interface (1-7:1.0 to 1.3: keyboard, media keys,
 touchpad), tested by hand first: all came back, touchpad in precision
 mode.
 
+Same evening: that cure was worse than the fault. Restarting every
+interface took the keyboard away for 2-4 s after each wake-up, and in 3 of 6
+the cover hung and came back by itself only after 5-14 s, with the lock
+screen waiting for a password. Before, unlocking took 3-7 s. Now
+`/etc/typecover-resume.sh` repairs only what is broken: a key press within
+10 s of waking shows that the keyboard works, and it is left alone; without
+one it is restarted, in case it is the silent kind. The touchpad is
+restarted only if the kernel logged its error, and after unlocking.
+
 Same day: hypridle's `hyprctl dispatch dpms on/off` had never worked
 with the Lua config (Hyprland reads the argument as Lua: `')' expected
 near 'on'`), so the screen was never switched off when idle. Now
