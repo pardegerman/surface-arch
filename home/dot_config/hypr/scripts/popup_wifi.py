@@ -223,6 +223,7 @@ class WifiPopup(Popup):
             if self.expanded and not cover_attached():
                 osk(True)
                 self.osk_shown = True
+                self.set_outside_clicks(False)  # the keyboard is on a lower layer
         self.refresh()
 
     def do_connect(self, n, password):
@@ -247,6 +248,7 @@ class WifiPopup(Popup):
             if self.osk_shown:
                 osk(False)
                 self.osk_shown = False
+                self.set_outside_clicks(True)
             if not n["known"]:
                 kpath = next((k["path"] for k in iwd.known_networks()
                               if k["Name"] == n["name"]), None)

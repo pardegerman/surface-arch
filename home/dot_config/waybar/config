@@ -70,7 +70,7 @@
         "interval": 10800,
         "signal": 8,
         "tooltip": false,
-        "on-click": "kitty --title 'System update' ~/.config/hypr/scripts/update-check.sh"
+        "on-click": "busctl --user call org.surfacearch.Popups /org/surfacearch/Popups org.surfacearch.Popups Toggle s updates"
     },
     "bluetooth": {
         "format": "<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>󰂯</span>",

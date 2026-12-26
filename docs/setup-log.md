@@ -238,7 +238,7 @@ near 'on'`), so the screen was never switched off when idle. Now
 `hyprctl dispatch 'hl.dsp.dpms({action = "off"})'`, as in Hyprland's own
 example hypridle.conf.
 
-## Bar pop-ups: sound, Wi-Fi, Bluetooth, battery, calendar, power (2026-12-25)
+## Bar pop-ups: sound, Wi-Fi, Bluetooth, battery, calendar, power, updates (2026-12-25)
 
 The rofi menus for Wi-Fi (below) and a first sound menu felt clumsy on the
 touchscreen: lists of rows with sub-menus, no sliders or switches.
@@ -253,7 +253,7 @@ focus, or on a second tap of its icon.
   `quick-popups.service`. It is not enabled: D-Bus starts it on the first
   tap (`~/.local/share/dbus-1/services/org.surfacearch.Popups.service`).
   The icons call `busctl --user call org.surfacearch.Popups
-  /org/surfacearch/Popups org.surfacearch.Popups Toggle s sound|wifi|bluetooth|battery|calendar|power`.
+  /org/surfacearch/Popups org.surfacearch.Popups Toggle s sound|wifi|bluetooth|battery|calendar|power|updates`.
   Starting Python + GTK took ~0.5 s per tap as separate programs; now only
   the first tap after login waits (~0.9 s), later ones answer in ~20 ms.
   Cost: ~75 MB resident. After changing the pop-up code:
@@ -327,6 +327,23 @@ focus, or on a second tap of its icon.
   only detects a bare `hyprlock` lock_cmd, ours is `lock-if-cover.sh`),
   and hyprlock's fade-in is off. With the Type Cover off nothing locks, so
   sleep waits logind's 5 s maximum delay.
+- **Updates** (`popup_updates.py`, the update icon; 2026-12-26): what
+  `updates.sh` last found, which it now also writes as data to
+  `~/.cache/updates-data.json`. Needs-care items first (orange), a pending
+  kernel restart with a Restart button (second tap within 3 s), the
+  updates with old → new (watched packages yellow, AUR marked), "Update
+  with Claude" (kitty in the repo, `claude "update the system"`) and
+  "Update in terminal" (the old window, `update-check.sh`: preflight and
+  the do-it-yourself path), "Checked … ago" with "Check now" (re-runs
+  `updates.sh`, then signals waybar).
+- **Closing** (2026-12-26): a pop-up used to close when it lost keyboard
+  focus. With `follow_mouse`, just moving the mouse over another window
+  took the focus and closed it (touch never showed this). Now each pop-up
+  is a transparent layer over the screen below the bar, as rofi does, with
+  the card in the middle: a tap or click outside the card closes it, as do
+  Escape and the bar icon; the bar stays usable. While the Wi-Fi pop-up shows the
+  on-screen keyboard, which sits on a lower layer, only the card takes
+  input, so the keyboard can be used.
 - **Calendar** (`popup_calendar.py`, tapping the clock; replaces the
   calendar tooltip): month grid with ISO week numbers, Monday first, today
   in yellow, weekends dimmer; ‹ › change month, tapping the month name goes

@@ -14,6 +14,8 @@ set -uo pipefail
 repo="$HOME/dev/surface-arch"
 watchfile="$repo/.claude/skills/system-update/watched-packages.txt"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/waybar-updates.json"
+# the same result as data for the bar's update pop-up (popup_updates.py)
+data="${XDG_CACHE_HOME:-$HOME/.cache}/updates-data.json"
 
 repo_out=$(checkupdates --nocolor 2>/dev/null); rc=$?
 # checkupdates: 0 = updates, 2 = none, anything else = the check failed
@@ -30,8 +32,8 @@ running=$(uname -r)
 installed=$(pacman -Q linux 2>/dev/null | awk '{print $2}' | sed 's/\.arch/-arch/')
 
 REPO_OUT=$repo_out AUR_OUT=$aur_out PIN=$pin WATCHFILE=$watchfile \
-RUNNING=$running INSTALLED=$installed python3 - <<'EOF' | tee "$cache.tmp"
-import json, os, re
+RUNNING=$running INSTALLED=$installed DATA=$data python3 - <<'EOF' | tee "$cache.tmp"
+import json, os, re, time
 
 def parse(text, src):
     out = []
@@ -49,7 +51,7 @@ except OSError:
     watch = set()
 pin = os.environ["PIN"]
 
-attention, lines = [], []
+attention, lines, items = [], [], []
 for name, old, new, src in sorted(ups):
     mark = ""
     if name == "hyprland" and pin and not new.startswith(pin + "-"):
@@ -61,8 +63,15 @@ for name, old, new, src in sorted(ups):
     elif name in watch:
         mark = "  •"
     lines.append(f"{name}  {old} → {new}{(' (' + src + ')') if src else ''}{mark}")
+    items.append({"name": name, "old": old, "new": new, "aur": src == "AUR",
+                  "mark": {"  ⚠": "care", "  •": "watched"}.get(mark, "")})
 
 reboot = os.environ["RUNNING"] != os.environ["INSTALLED"] and os.environ["INSTALLED"] != ""
+with open(os.environ["DATA"] + ".tmp", "w") as f:
+    json.dump({"checked": int(time.time()), "updates": items, "attention": attention,
+               "reboot": {"installed": os.environ["INSTALLED"], "running": os.environ["RUNNING"]}
+                         if reboot else None}, f)
+os.replace(os.environ["DATA"] + ".tmp", os.environ["DATA"])
 icon_upd, icon_reboot = "\U000F06B0", "\U000F0709"   # md-update, md-restart
 span = lambda g: f"<span font_family='FiraCode Nerd Font Propo' size='17pt' rise='-2pt'>{g}</span>"
 
@@ -75,7 +84,7 @@ if reboot:
 if lines:
     tip += [f"<b>{len(lines)} update(s)</b>   (• re-check after updating)"]
     tip += lines[:40] + ([f"… and {len(lines) - 40} more"] if len(lines) > 40 else [])
-    tip += ["", "Click: run the pre-update check"]
+    tip += ["", "Click: the update pop-up"]
 
 if attention:
     cls, text = "attention", f"{span(icon_upd)} {len(lines)}"

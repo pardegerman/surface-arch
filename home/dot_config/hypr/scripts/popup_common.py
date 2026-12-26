@@ -1,10 +1,12 @@
 """Shared frame for the bar's pop-ups (popup_*.py, run by popups.py).
 
 A centred layer-shell window styled like the rofi menus (rofi/config.rasi):
-dark card, 2px yellow border, a title bar. Closes on Escape, when another
-window takes focus, or on a second tap of its bar icon (popups.py).
+dark card, 2px yellow border, a title bar. Closes on Escape, on a tap or
+click outside the card, or on a second tap of its bar icon (popups.py).
 """
 import time
+
+import cairo
 
 import gi
 gi.require_version("Gtk", "3.0")
@@ -63,6 +65,15 @@ button.power { padding: 14px 8px; }
 .icon.big { font-size: 28px; }
 button.power.confirm { background: #cc241d; }
 button.power.confirm label { color: #fbf1c7; }
+/* updates */
+.warn-box { background: #3c3836; border-left: 3px solid #fe8019; border-radius: 8px;
+            padding: 8px 12px; }
+.warn-title { color: #fe8019; }
+.warn { font-size: 13px; }
+.care { color: #fe8019; }
+.watched { color: #d79921; }
+button.danger-armed { background: #cc241d; }
+button.danger-armed label { color: #fbf1c7; }
 /* calendar */
 button.month label { color: #d79921; font-size: 15px; }
 button.nav { padding: 2px 14px; }
@@ -126,7 +137,13 @@ class Slider:
 
 class Popup(Gtk.Window):
     """Centred pop-up with a title bar; subclasses fill self.body.
-    Lives inside the popups.py service, which creates one per tap."""
+    Lives inside the popups.py service, which creates one per tap.
+
+    Like rofi, the window covers the screen below the bar (transparent)
+    with the card in the middle: a tap or click outside the card closes
+    it; the bar stays usable (its icon toggles the pop-up).
+    Not "close on focus loss": with follow_mouse, merely moving the mouse
+    over another window took the focus and closed the pop-up."""
 
     width = 400
 
@@ -136,14 +153,25 @@ class Popup(Gtk.Window):
         GtkLayerShell.set_layer(self, GtkLayerShell.Layer.OVERLAY)
         GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.ON_DEMAND)
         GtkLayerShell.set_namespace(self, "quick-popup")
-        self.set_size_request(self.width, -1)
+        for edge in (GtkLayerShell.Edge.TOP, GtkLayerShell.Edge.BOTTOM,
+                     GtkLayerShell.Edge.LEFT, GtkLayerShell.Edge.RIGHT):
+            GtkLayerShell.set_anchor(self, edge, True)
+        # exclusive zone left at 0: like rofi, the layer stays clear of the
+        # bar (the bar keeps working) and the card is centred below it
+        self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.TOUCH_MASK)
         self.connect("key-press-event", self._on_key)
-        self.connect("focus-out-event", self._on_focus_out)
+        self.connect("button-press-event", self._on_press)
+        self.connect("touch-event", self._on_press)
         self.alive = True
         self.on_close = None            # set by the service
-        self.closed_by_focus = False
+        self.closed_by_focus = False    # (kept for popups.py; no longer set)
+        self.outside_clicks = True
 
         self.panel = styled(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12), "panel")
+        self.panel.set_size_request(self.width, -1)
+        self.panel.set_halign(Gtk.Align.CENTER)
+        self.panel.set_valign(Gtk.Align.CENTER)
+        self.panel.connect("size-allocate", lambda *a: self._apply_input_region())
         self.add(self.panel)
         self.titlebar = styled(Gtk.Box(spacing=10), "titlebar")
         self.title = Gtk.Label(label=title, xalign=0)
@@ -151,6 +179,10 @@ class Popup(Gtk.Window):
         self.panel.add(self.titlebar)
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.panel.add(self.body)
+
+    def resize(self, *a):
+        """The window is full-screen and the card sizes itself; the pop-ups'
+        old "shrink to fit" calls have nothing to do."""
 
     def clear(self):
         for c in self.body.get_children():
@@ -161,17 +193,41 @@ class Popup(Gtk.Window):
         fn returns True to keep running."""
         GLib.timeout_add(ms, lambda: self.alive and bool(fn()))
 
+    def set_outside_clicks(self, on):
+        """Off: only the card takes input (taps outside go through), e.g.
+        while the on-screen keyboard, on a lower layer, is in use."""
+        self.outside_clicks = on
+        self._apply_input_region()
+
+    def _apply_input_region(self):
+        win = self.get_window()
+        if not win:
+            return
+        if self.outside_clicks:                       # the whole screen
+            rect = cairo.RectangleInt(0, 0, win.get_width(), win.get_height())
+        else:                                         # only the card
+            a = self.panel.get_allocation()
+            rect = cairo.RectangleInt(a.x, a.y, a.width, a.height)
+        win.input_shape_combine_region(cairo.Region(rect), 0, 0)
+
     def _on_key(self, _w, ev):
         if ev.keyval == Gdk.KEY_Escape:
             self.quit()
         return False
 
-    def _on_focus_out(self, *a):
-        self.closed_by_focus = True
-        self.quit()
+    def _on_press(self, _w, ev):
+        """A press on the window itself, outside the card, closes it.
+        (Presses on buttons, sliders, fields arrive from their own windows.)"""
+        if ev.type == Gdk.EventType.TOUCH_BEGIN or ev.type == Gdk.EventType.BUTTON_PRESS:
+            if Gtk.get_event_widget(ev) is self:
+                a = self.panel.get_allocation()
+                if not (a.x <= ev.x < a.x + a.width and a.y <= ev.y < a.y + a.height):
+                    self.quit()
+                    return True
+        return False
 
     def quit(self, *a):
-        """Close the pop-up (Escape, focus elsewhere, second tap, a button)."""
+        """Close the pop-up (Escape, a tap outside, second tap, a button)."""
         if not self.alive:
             return
         self.alive = False
