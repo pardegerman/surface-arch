@@ -46,9 +46,36 @@ flags=0
 
 # hyprgrass is pinned to one Hyprland version
 pin=$(sed -n 's/^_hyprland=//p' "$repo/pkgbuilds/hyprgrass/PKGBUILD")
+hypr_header=/usr/include/hyprland/src/version.h
 hv=$(new_ver hyprland)
-if [[ -n $hv ]]; then
-    hvb=${hv%%-*}
+hvb=${hv%%-*}
+if [[ -z $hv ]]; then
+    note "hyprland: no update (hyprgrass pin: $pin)."
+elif [[ $hvb == "$pin" ]]; then
+    # Same version, new package release: pacman accepts it, but plugins also carry
+    # the major.minor of these libraries (__hyprland_api_get_client_hash in
+    # PluginAPI.hpp) and only load if they match what Hyprland was built with.
+    changed=() unknown=()
+    for lib in aquamarine hyprutils hyprgraphics hyprcursor hyprlang; do
+        old=$(sed -n "s/^#define ${lib^^}_VERSION  *\"\(.*\)\"/\1/p" "$hypr_header" 2>/dev/null)
+        new=$(new_ver "$lib"); [[ -n $new ]] || new=$(pacman -Q "$lib" 2>/dev/null | awk '{print $2}')
+        new=${new#*:}; new=${new%-*}
+        if [[ -z $old || -z $new ]]; then unknown+=("$lib")
+        elif [[ ${old%.*} != "${new%.*}" ]]; then changed+=("$lib $old -> $new"); fi
+    done
+    if (( ${#changed[@]} )); then
+        flag "hyprland -> $hv (same version, repackaged): pacman accepts it, but hyprgrass must be rebuilt or it won't load."
+        for c in "${changed[@]}"; do note "built against: $c"; done
+    elif (( ${#unknown[@]} )); then
+        flag "hyprland -> $hv (same version, repackaged): could not compare ${unknown[*]}; rebuild hyprgrass to be safe."
+    else
+        note "hyprland -> $hv (same version, repackaged): hyprgrass still matches (no action)."
+    fi
+    if (( ${#changed[@]} + ${#unknown[@]} )); then
+        note "After pacman -Syu: cd $repo/pkgbuilds/hyprgrass && makepkg -Cfsri, then log out and in."
+        flags=$((flags+1))
+    fi
+else
     flag "hyprland -> $hv, but hyprgrass is built for $pin: pacman will refuse the update."
     pins=$(curl -sf https://raw.githubusercontent.com/horriblename/hyprgrass/main/hyprpm.toml || true)
     if [[ -n $pins ]]; then
@@ -62,8 +89,6 @@ if [[ -n $hv ]]; then
         note "could not fetch hyprgrass's hyprpm.toml to look for a matching pin."
     fi
     flags=$((flags+1))
-else
-    note "hyprland: no update (hyprgrass pin $pin still matches)."
 fi
 
 # libcamera: the local package carries a fix (in 0.8.0) and a local patch (not upstream)

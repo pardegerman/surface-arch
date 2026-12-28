@@ -31,6 +31,23 @@ for dir in "$repo"/pkgbuilds/*/; do
 done
 hv=$(pacman -Q hyprland | awk '{print $2}'); pin=$(sed -n 's/^_hyprland=//p' "$repo/pkgbuilds/hyprgrass/PKGBUILD")
 [[ ${hv%%-*} == "$pin" ]] && ok "hyprland $hv matches the hyprgrass pin" || warn "hyprland $hv vs hyprgrass pin $pin"
+# The version pin can't show that a rebuild was missed (same Hyprland version,
+# newer libraries), so ask the running Hyprland. Its ABI string must also match
+# the installed headers, or the session predates the update and proves nothing.
+hypr_header=/usr/include/hyprland/src/version.h
+def() { sed -n "s/^#define $1  *\"\(.*\)\"/\1/p" "$hypr_header" 2>/dev/null; }
+mm() { local v; v=$(def "$1"); printf '%s' "${v%.*}"; }
+abi_installed="$(def GIT_COMMIT_HASH)_aq_$(mm AQUAMARINE_VERSION)_hu_$(mm HYPRUTILS_VERSION)_hg_$(mm HYPRGRAPHICS_VERSION)_hc_$(mm HYPRCURSOR_VERSION)_hlg_$(mm HYPRLANG_VERSION)"
+abi_running=$(hyprctl version 2>/dev/null | sed -n 's/^Version ABI string: //p')
+if [[ -z $abi_running ]]; then
+    info "can't reach Hyprland: run this inside the desktop session to check that hyprgrass is loaded"
+elif [[ $abi_running != "$abi_installed" ]]; then
+    warn "the running Hyprland is not the installed build: log out and in, then run this again to check hyprgrass"
+elif plugins=$(hyprctl plugin list 2>/dev/null); grep -q '^Plugin hyprgrass ' <<<"$plugins"; then
+    ok "hyprgrass is loaded in the running Hyprland"
+else
+    warn "hyprgrass is not loaded (no touch gestures): cd $repo/pkgbuilds/hyprgrass && makepkg -Cfsri, then log out and in"
+fi
 
 echo "== Configs still valid"
 Hyprland --verify-config --config ~/.config/hypr/hyprland.lua >/dev/null 2>&1 \
